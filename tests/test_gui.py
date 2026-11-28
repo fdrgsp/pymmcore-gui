@@ -2686,6 +2686,47 @@ def _open_camera_roi(page: AcquirePage) -> CameraRoiWidget:
     return widget
 
 
+def test_camera_roi_dock_cannot_compress_its_controls(
+    mmcore: CMMCorePlus, qtbot: QtBot
+) -> None:
+    page = AcquirePage(mmcore)
+    qtbot.addWidget(page)
+    page.resize(1400, 1000)
+    editor = _open_camera_roi(page)
+    dock = page.panel_dock(PanelKey.CAMERA_ROI)
+    assert dock is not None
+    page.panel_button(PanelKey.CHANNELS).click()
+    channels = page.panel_dock(PanelKey.CHANNELS)
+    assert channels is not None
+    page._dock_manager.addDockWidget(
+        DockWidgetArea.TopDockWidgetArea, dock, channels.dockAreaWidget()
+    )
+    page.show()
+    qtbot.waitExposed(page)
+    area = dock.dockAreaWidget()
+    assert area is not None
+    splitter = area.parentWidget()
+    assert isinstance(splitter, QSplitter)
+
+    for zoom in (1.0, 1.5, 0.8, 1.0):
+        set_zoom(zoom)
+        QApplication.processEvents()
+        sizes = splitter.sizes()
+        sizes[splitter.indexOf(area)] = 1
+        splitter.setSizes(sizes)
+        QApplication.processEvents()
+        assert editor.height() >= editor.minimumSizeHint().height()
+        assert editor.geometry().bottom() < dock.height()
+        assert dock.geometry().bottom() < area.height()
+        for control in (
+            editor.start_x,
+            editor.start_y,
+            editor.roi_width,
+            editor.roi_height,
+        ):
+            assert control.height() >= control.minimumSizeHint().height()
+
+
 def test_acquire_camera_roi_is_a_panel_and_exception_log_panel_opens(
     mmcore: CMMCorePlus, qtbot: QtBot
 ) -> None:
