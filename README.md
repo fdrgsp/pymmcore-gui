@@ -1,10 +1,20 @@
-# pymmcore-gui
+# pymm (pymmcore-gui)
 
 *Name pending – this is a working title for the project*
 
 ---
 
 🚧 WIP 🚧
+
+---
+
+**pymm (pymmcore-gui)** is a Graphical User Interface application for controlling
+microscopes via the Micro-Manager core – completely in Python. It unifies the
+capabilities of several libraries in the pymmcore-plus ecosystem under one
+application. The goal is to provide a pure-Python replacement for the
+traditional Java-based Micro-Manager GUI (also known as [MMStudio, and its
+plugins](https://github.com/micro-manager/micro-manager)), leveraging modern
+Python tools for device control, image acquisition, and visualization.
 
 ---
 
@@ -25,125 +35,42 @@ src="https://github.com/user-attachments/assets/935eb5be-2f5a-43bb-b3f3-67c7570a
 
 ---
 
-**pymmcore-gui** is a Graphical User Interface application for controlling
-microscopes via the Micro-Manager core – completely in Python. It unifies the
-capabilities of several libraries in the pymmcore-plus ecosystem under one
-application. The goal is to provide a pure-Python replacement for the
-traditional Java-based Micro-Manager GUI (also known as [MMStudio, and its
-plugins](https://github.com/micro-manager/micro-manager)), leveraging modern
-Python tools for device control, image acquisition, and visualization.
-
-| [🔗 Skip to Installation ...](#-installation)|
-| :--- |
-
-## ✅ Project Status
-
-`pymmcore-gui` has evolved from an experimental prototype into a working
-application with:
-
-- ✅ Complete device control and configuration
-- ✅ Multi-dimensional acquisition workflows *(time, z, channels, plates, etc.)*
-- ✅ Real-time image preview and acquisition visualization (2D and 3D)
-- ✅ Customizable layouts and docking interface
-- ✅ Integrated interactive IPython console
-- ✅ Application bundle for easy distribution
-
-Primary targets for improvement include:
-
-- 📈 Better file I/O  
-  *there are currently ways to save to OME-TIFF and OME-ZARR, but we want to
-  improve them*
-- 📈 Better metadata preservation in file outputs
-- 📈 Performance optimizations
-- 📈 Clearer paths for customizing the user interface (custom widgets, etc...)
-- 📈 Theming and styles
-
-## 👋 Have Questions or Ideas?  Looking for Help?
-
-We love knowing that you're out there!  There are several ways to get in touch
-with the pymmcore-plus community:
-
-|If you want to... | Go here! |
-|-|-|
-| 🙋‍♀️ Ask a general question to the community | [![Image.sc Forum](https://img.shields.io/badge/Image.sc-Forum-green?style=for-the-badge&logo=discourse)](https://forum.image.sc/tag/pymmcore-plus) |
-| 🐛 Report a bug<br>✨ Request a feature | [![GitHub Issues](https://img.shields.io/badge/GitHub-Issues-magenta?style=for-the-badge&logo=github)](https://github.com/pymmcore-plus/pymmcore-gui/issues) |
-| 💬 Chat in real-time with developers | [![Zulip chat](https://img.shields.io/badge/Zulip-Chat-blue?style=for-the-badge&logo=zulip)](https://imagesc.zulipchat.com/#narrow/channel/442785-pymmcore.5B-plus.5D) |
-
-## 🛠️ pymmcore-plus Ecosystem
-
-`pymmcore-gui` combines functionality from the following components into one
-cohesive desktop app:
-
-- [**pymmcore-plus**](https://github.com/pymmcore-plus/pymmcore-plus): Pythonic
-  interface to the Micro-Manager C++ core (MMCore), with an integrated
-  multi-dimensional acquisition engine and event system. This provides the
-  foundation for microscope device control and complex experiments (using
-  `CMMCorePlus` and the `MDAEngine`). `pymmcore-plus` provides the core
-  programmatic interface, and may be used independently.
-- [**useq-schema**](https://github.com/pymmcore-plus/useq-schema): A schema for
-  describing multi-dimensional acquisitions ("MDA sequences") in a
-  hardware-agnostic way. `pymmcore-gui` uses this to define and run rich imaging
-  protocols (timelapses, z-stacks, channel series, well-plates, grids, etc.).
-- [**pymmcore-widgets**](https://github.com/pymmcore-plus/pymmcore-widgets): A
-  collection of reusable Qt widgets for microscope devices and settings.
-  These are the building blocks of the GUI’s panels (e.g. camera controls, stage
-  control, property browsers, acquisition setup forms), ensuring that all device
-  control UI is robust and consistent.
-- [**ndv**](https://github.com/pyapp-kit/ndv): A lightweight – but capable –
-  n-dimensional image viewer for live and captured images. NDV provides fast,
-  minimal-dependency image visualization, allowing `pymmcore-gui` to display
-  camera feeds and multi-dimensional datasets without relying on heavier/slower
-  frameworks (i.e. it avoids the need for napari).
-
-By integrating these components, `pymmcore-gui` offers a comprehensive
-microscope control interface similar in spirit to Micro-Manager’s MMStudio, but
-running entirely in Python (via Qt for the GUI) instead of Java, and
-facilitating Python devices and image-processing and analysis routines. The
-interface should be familiar to Micro-Manager users, but more flexible, modern,
-and user-extensible, benefiting from the Python ecosystem.
-
-All of these components are designed to work together, but can also be used
-independently.
-
 ## 🚀 Installation
 
 There are two primary ways to install and use pymmcore-gui:
 
 ### 🐍 Python Package
 
-```sh
-# install this package (for now, just install from GitHub)
-pip install git+https://github.com/pymmcore-plus/pymmcore-gui
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git,
+then clone this fork and install its locked dependencies. Python 3.12 or newer
+is required; uv can install Python if needed. This workflow uses the forked
+dependencies configured in `pyproject.toml` and pinned in `uv.lock`.
 
-# install micro-manager device adapters
-mmcore install
+```sh
+git clone --branch cite https://github.com/fdrgsp/pymmcore-gui.git
+cd pymmcore-gui
+uv sync --locked --no-dev
+
+# install device adapters if Micro-Manager is not already installed
+uv run --no-sync mmcore install
 
 # run the app
-pymm run
+uv run --no-sync pymm run
 ```
+
+For stitching support, clone with `--branch cite-stitching` and replace the
+sync command with `uv sync --locked --no-dev --extra stitching`. This also
+installs `multiview-stitcher`.
 
 *More info on the `mmcore install` command
 [here](https://pymmcore-plus.github.io/pymmcore-plus/install/#installing-micro-manager-device-adapters)*
-
-> [!NOTE]
-> Since the GitHub version may change at any time, it is recommended
-> to pin a specific `<commit>` if you are adding this to your
-> pyproject.toml dependencies.
->
-> ```toml
-> # pyproject.toml
-> 
-> [project]
-> dependencies = [
->     "pymmcore-gui @ git+https://github.com/pymmcore-plus/pymmcore-gui@<commit>"
-> ]
->
 
 ### 📦 Bundled Application
 
 For those wanting a fully contained, double-clickable application, we provide
 pre-built bundles that include the Python runtime and all necessary
 dependencies. Just download and extract the archive, then run the application.
+The "with stitching" bundles include `multiview-stitcher` for image stitching.
 
 > [!TIP]
 > You will have to accept the scary "this app is going to destroy your computer!"
@@ -163,11 +90,61 @@ dependencies. Just download and extract the archive, then run the application.
 > these must be installed separately. This may be done by:
 >
 > - Using the **Installation** tab in the GUI
-> - Running `uv run --with pymmcore-plus mmcore install` from the command line  
+> - Running `uvx --from "pymmcore-plus[cli]" mmcore install` from the command line
 >   *this requires [having uv
 >   installed](https://docs.astral.sh/uv/getting-started/installation/)*
 > - Installing the [latest micro-manager nightly
 >   build](https://micro-manager.org/Micro-Manager_Nightly_Builds)
+
+## 👋 Have Questions or Ideas?  Looking for Help?
+
+We love knowing that you're out there!  There are several ways to get in touch
+with the pymmcore-plus community:
+
+|If you want to... | Go here! |
+|-|-|
+| 🙋‍♀️ Ask a general question to the community | [![Image.sc Forum](https://img.shields.io/badge/Image.sc-Forum-green?style=for-the-badge&logo=discourse)](https://forum.image.sc/tag/pymmcore-plus) |
+| 🐛 Report a bug<br>✨ Request a feature | [![GitHub Issues](https://img.shields.io/badge/GitHub-Issues-magenta?style=for-the-badge&logo=github)](https://github.com/pymmcore-plus/pymmcore-gui/issues) |
+| 💬 Chat in real-time with developers | [![Zulip chat](https://img.shields.io/badge/Zulip-Chat-blue?style=for-the-badge&logo=zulip)](https://imagesc.zulipchat.com/#narrow/channel/442785-pymmcore.5B-plus.5D) |
+
+## 🛠️ pymmcore-plus Ecosystem
+
+`pymmcore-gui` combines functionality from the following components into one
+cohesive desktop app:
+
+- [**pymmcore-plus**](https://github.com/fdrgsp/pymmcore-plus/tree/cite): Pythonic
+  interface to the Micro-Manager C++ core (MMCore), with an integrated
+  multi-dimensional acquisition engine and event system. This provides the
+  foundation for microscope device control and complex experiments (using
+  `CMMCorePlus` and the `MDAEngine`). `pymmcore-plus` provides the core
+  programmatic interface, and may be used independently.
+- [**useq-schema**](https://github.com/fdrgsp/useq-schema/tree/cite): A schema for
+  describing multi-dimensional acquisitions ("MDA sequences") in a
+  hardware-agnostic way. `pymmcore-gui` uses this to define and run rich imaging
+  protocols (timelapses, z-stacks, channel series, well-plates, grids, etc.).
+- [**pymmcore-widgets**](https://github.com/fdrgsp/pymmcore-widgets/tree/cite): A
+  collection of reusable Qt widgets for microscope devices and settings.
+  These are the building blocks of the GUI’s panels (e.g. camera controls, stage
+  control, property browsers, acquisition setup forms), ensuring that all device
+  control UI is robust and consistent.
+- [**ndv**](https://github.com/fdrgsp/ndv/tree/cite): A lightweight
+  n-dimensional image viewer for live and captured images. NDV provides fast,
+  minimal-dependency image visualization, allowing `pymmcore-gui` to display
+  camera feeds and multi-dimensional datasets without relying on heavier/slower
+  frameworks (i.e. it avoids the need for napari).
+- [**ome-writers**](https://github.com/fdrgsp/ome-writers/tree/cite): A library that
+  provides a unified interface for writing microscopy image data to OME-compliant
+  formats (OME-TIFF and OME-Zarr) using various backends.
+
+By integrating these components, `pymmcore-gui` offers a comprehensive
+microscope control interface similar in spirit to Micro-Manager’s MMStudio, but
+running entirely in Python (via Qt for the GUI) instead of Java, and
+facilitating Python devices and image-processing and analysis routines. The
+interface should be familiar to Micro-Manager users, but more flexible, modern,
+and user-extensible, benefiting from the Python ecosystem.
+
+All of these components are designed to work together, but can also be used
+independently.
 
 ## 🖥️ Usage
 
@@ -184,12 +161,14 @@ adapters), **Hardware Setup** (build or edit a configuration),
 
 ### Launching via Python (CLI)
 
-If you installed pymmcore-gui into a Python environment, you can launch the
-GUI from the command line using the `pymm` command (`mmgui` is an alias of it):
+If you installed from a checkout (see above), launch the GUI with uv (`mmgui`
+is an alias of `pymm`):
 
 ```bash
-pymm run
+uv run --no-sync pymm run
 ```
+
+With the virtual environment activated, you can also run `pymm run` directly.
 
 ### Launching via Python (Script)
 
@@ -278,7 +257,7 @@ The [contributing guide](CONTRIBUTING.md) covers development environment setup,
 and architectural patterns used in the project. Briefly:
 
 ```bash
-git clone https://github.com/pymmcore-plus/pymmcore-gui.git
+git clone --branch cite https://github.com/fdrgsp/pymmcore-gui.git
 cd pymmcore-gui
 uv sync
 uv run pymm run
