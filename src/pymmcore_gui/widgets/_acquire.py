@@ -31,7 +31,12 @@ from pymmcore_gui._layouts import (
     save_layout,
 )
 from pymmcore_gui._ndv_viewers import AcquireViewersManager
-from pymmcore_gui._qt.QtAds import CDockManager, CDockWidget, DockWidgetArea
+from pymmcore_gui._qt.QtAds import (
+    CDockAreaWidget,
+    CDockManager,
+    CDockWidget,
+    DockWidgetArea,
+)
 from pymmcore_gui._qt.QtCore import (
     QEvent,
     QObject,
@@ -47,7 +52,6 @@ from pymmcore_gui._qt.QtWidgets import (
     QAbstractButton,
     QAbstractSlider,
     QInputDialog,
-    QLayout,
     QMenu,
     QMessageBox,
     QPushButton,
@@ -82,7 +86,6 @@ if TYPE_CHECKING:
     from pymmcore_plus.autofocus import AutofocusResult
     from pymmcore_widgets import CameraRoiWidget
 
-    from pymmcore_gui._qt.QtAds import CDockAreaWidget
     from pymmcore_gui._qt.QtGui import QCloseEvent, QResizeEvent, QShowEvent
     from pymmcore_gui.widgets._mda_widget import MemoryMDAWidgetBase
     from pymmcore_gui.widgets._stage_explorer import ThemedStageExplorer
@@ -1729,7 +1732,13 @@ class AcquirePage(TabPage):
                     self._lock_width(area)
 
     def eventFilter(self, a0: QObject | None, a1: QEvent | None) -> bool:
-        """Unlock a column while its splitter handle is hovered or dragged."""
+        """Track dock minimum heights and unlock columns while dragging."""
+        if not hasattr(self, "_width_locked_areas"):
+            return super().eventFilter(a0, a1)
+        if isinstance(a0, CDockAreaWidget):
+            if a1 is not None and a1.type() == QEvent.Type.LayoutRequest:
+                self._sync_dock_area_minimum_height(a0)
+            return super().eventFilter(a0, a1)
         area = None if a0 is None else self._width_locked_areas.get(a0)
         if a0 is not None and a1 is not None and area is not None:
             event_type = a1.type()
@@ -1863,7 +1872,7 @@ class AcquirePage(TabPage):
         self._viewer_dock_manager.setStyleSheet(self._viewer_base_dock_style + override)
 
     def _configure_dock_area(self, area: CDockAreaWidget) -> None:
-        """Respect content minimum sizes and refresh icons when tabs change.
+        """Track minimum heights and refresh icons when tabs change.
 
         There's no dock-manager-wide signal for this (only per-area), so this
         is wired for every area as it's created -- see the comment where
@@ -1871,10 +1880,21 @@ class AcquirePage(TabPage):
         a tab switch needs this at all.
         """
         with suppress(RuntimeError):
-            # ADS caches size hints; a live layout constraint also follows zoom.
-            if (layout := area.layout()) is not None:
-                layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
+            area.installEventFilter(self)
             area.currentChanged.connect(self._queue_dock_icon_refresh)
+
+    def _sync_dock_area_minimum_height(self, area: CDockAreaWidget) -> None:
+        """Refresh ADS's cached minimum height without constraining its width."""
+        dock = area.currentDockWidget()
+        if (
+            dock is not None
+            and dock.minimumSizeHintMode()
+            == CDockWidget.eMinimumSizeHintMode.MinimumSizeHintFromContent
+            and (layout := dock.layout()) is not None
+        ):
+            dock.setMinimumHeight(layout.totalMinimumSize().height())
+        if (layout := area.layout()) is not None:
+            area.setMinimumHeight(layout.totalMinimumSize().height())
 
     def _queue_dock_icon_refresh(self, *_args: object) -> None:
         """Refresh once ADS has finished whatever chrome change triggered this.
