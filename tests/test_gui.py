@@ -2710,6 +2710,7 @@ def test_camera_roi_dock_cannot_compress_its_controls(
 
     for zoom in (1.0, 1.5, 0.8, 1.0):
         set_zoom(zoom)
+        dock.setContentsMargins(0, 2, 0, 2)
         QApplication.processEvents()
         sizes = splitter.sizes()
         sizes[splitter.indexOf(area)] = 1
