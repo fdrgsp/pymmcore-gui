@@ -47,6 +47,7 @@ from pymmcore_gui._qt.QtWidgets import (
     QAbstractButton,
     QAbstractSlider,
     QInputDialog,
+    QLayout,
     QMenu,
     QMessageBox,
     QPushButton,
@@ -251,7 +252,7 @@ class AcquirePage(TabPage):
         # rule -- silently wiping out our red tint on both, not just the one
         # that changed. There's no manager-wide "current tab changed" signal,
         # so hook each area's own ``currentChanged`` as it's created.
-        self._dock_manager.dockAreaCreated.connect(self._connect_dock_area_tab_switch)
+        self._dock_manager.dockAreaCreated.connect(self._configure_dock_area)
         self.add_content_widget(self._dock_manager)
         self._base_dock_style = self._dock_manager.styleSheet()
 
@@ -262,9 +263,7 @@ class AcquirePage(TabPage):
         # still be dragged to any side of the outer workspace.
         self._viewer_dock_manager = CDockManager()
         self._viewer_dock_manager.dockWidgetAdded.connect(self._queue_dock_icon_refresh)
-        self._viewer_dock_manager.dockAreaCreated.connect(
-            self._connect_dock_area_tab_switch
-        )
+        self._viewer_dock_manager.dockAreaCreated.connect(self._configure_dock_area)
         self._viewer_base_dock_style = self._viewer_dock_manager.styleSheet()
 
         # The outer central dock is only a non-movable shell for the viewer
@@ -985,6 +984,9 @@ class AcquirePage(TabPage):
             if (dock_layout := panel.dock.layout()) is not None:
                 dock_layout.setAlignment(widget, Qt.AlignmentFlag.AlignTop)
         if panel.info.key == PanelKey.CAMERA_ROI:
+            panel.dock.setMinimumSizeHintMode(
+                CDockWidget.eMinimumSizeHintMode.MinimumSizeHintFromContent
+            )
             self._bind_camera_roi(cast("CameraRoiWidget", widget))
         if panel.info.key == PanelKey.STAGE_EXPLORER:
             explorer = cast("ThemedStageExplorer", widget)
@@ -1858,8 +1860,8 @@ class AcquirePage(TabPage):
         self._dock_manager.setStyleSheet(self._base_dock_style + override)
         self._viewer_dock_manager.setStyleSheet(self._viewer_base_dock_style + override)
 
-    def _connect_dock_area_tab_switch(self, area: CDockAreaWidget) -> None:
-        """Refresh dock icons whenever *area*'s current tab changes.
+    def _configure_dock_area(self, area: CDockAreaWidget) -> None:
+        """Respect content minimum sizes and refresh icons when tabs change.
 
         There's no dock-manager-wide signal for this (only per-area), so this
         is wired for every area as it's created -- see the comment where
@@ -1867,6 +1869,9 @@ class AcquirePage(TabPage):
         a tab switch needs this at all.
         """
         with suppress(RuntimeError):
+            # ADS caches size hints; a live layout constraint also follows zoom.
+            if (layout := area.layout()) is not None:
+                layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
             area.currentChanged.connect(self._queue_dock_icon_refresh)
 
     def _queue_dock_icon_refresh(self, *_args: object) -> None:
