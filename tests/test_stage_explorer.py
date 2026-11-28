@@ -34,6 +34,7 @@ def test_acquisition_display_uses_cached_camera_geometry(
 
     with monkeypatch.context() as patch:
         patch.setattr(explorer, "_mmc", core)
+        patch.setattr(explorer, "_system_memory_low", lambda _: False)
         image = np.zeros((32, 32), dtype=np.uint16)
         explorer._on_config_set("Channel", "DAPI")
         explorer._on_frame_ready(image, useq.MDAEvent(x_pos=100, y_pos=200))
