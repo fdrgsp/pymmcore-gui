@@ -1,10 +1,4 @@
-# pymm (pymmcore-gui)
-
-*Name pending – this is a working title for the project*
-
----
-
-🚧 WIP 🚧
+# pymm (pymmcore-gui) 🚧 WIP 🚧
 
 ---
 
