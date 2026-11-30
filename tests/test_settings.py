@@ -45,9 +45,15 @@ def test_invalid_nested_settings_do_not_block_valid_preferences(
         assert MMGuiUserPrefsSource(SettingsV1)() == {"send_error_reports": True}
 
 
-def test_default_scratch_memory_leaves_room_for_map() -> None:
-    with patch("pymmcore_gui._utils.system_memory_gb", return_value=(16.0, 10.0)):
-        assert _settings._default_max_memory_gb() == 6.0
+@pytest.mark.parametrize(("available_gb", "expected"), [(10.0, 6.0), (0.05, 0.1)])
+def test_default_scratch_memory_leaves_room_for_map(
+    available_gb: float, expected: float
+) -> None:
+    # never 0, which ScratchSettingsV1 rejects, however little RAM is free
+    with patch(
+        "pymmcore_gui._utils.system_memory_gb", return_value=(16.0, available_gb)
+    ):
+        assert _settings._default_max_memory_gb() == expected
 
 
 @pytest.mark.parametrize(("total_gb", "expected"), [(32.0, 3.2), (2.0, 0.5)])
