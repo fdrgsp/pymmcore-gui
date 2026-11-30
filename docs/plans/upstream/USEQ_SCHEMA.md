@@ -39,7 +39,7 @@ of these features: say so in each PR description.
 | USEQ-8b | feat | `WellPlatePlan` rotates a `GridFromShape` with the plate | S | USEQ-8a | WDG-52 |
 | USEQ-9a | feat | `FocusSurface` model | M | – | WDG-37a |
 | USEQ-9b | feat | `MDASequence.focus_surface` | S | USEQ-9a | WDG-37b |
-| USEQ-10 | feat! | Sub-sequence axes follow the root `axis_order` | L | issue first | PLUS-14, OW-11, WDG-33c |
+| USEQ-10 | feat! | Sub-sequence axes follow the root `axis_order` | L | issue first | PLUS-14, OW-7, WDG-33c |
 <!-- markdownlint-enable MD013 -->
 
 ---
@@ -217,7 +217,7 @@ down upstream's recursion.
 
 *feat! · L (rewrite of `_iter_sequence.py`, expected events changed in
 `tests/fixtures/cases.py`) · from `d471e44`, `16eaf86`, `29596be` · pairs with
-PLUS-14, OW-11, WDG-33c*
+PLUS-14, OW-7, WDG-33c*
 
 **Open an issue first.** Upstream runs a position's sub-sequence inside that
 position, in the sub-sequence's own order, and the root `axis_order` has no say.
@@ -256,4 +256,4 @@ counts an axis present in only one of two adjacent events as changed
 
 If the maintainers would rather keep v1 as it is, propose the same semantics for
 `useq.v2`, whose iteration (`iterate_axes_recursive`) already takes a
-`parent_order`. In that case PLUS-14 and the last case of OW-11 wait for it.
+`parent_order`. In that case PLUS-14 and the last case of OW-7 wait for it.
