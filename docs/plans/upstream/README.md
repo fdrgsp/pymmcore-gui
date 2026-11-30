@@ -62,7 +62,7 @@ flowchart LR
         P14[PLUS-14 full sequence axes]
     end
     subgraph ome-writers
-        O11[OW-11 p/g slot]
+        O7[OW-7 p/g slot]
     end
     subgraph pymmcore-widgets
         W36[WDG-36 autofocus section]
@@ -83,7 +83,7 @@ flowchart LR
     U8 --> W29 --> W52
     U1 --> W39
     U10 --> P14
-    U10 --> O11
+    U10 --> O7
     U10 -.-> W33
 ```
 
@@ -95,11 +95,11 @@ flowchart LR
 | Keep the autofocus locked | USEQ-7a/b → PLUS-20a/b/c/d → WDG-36e |
 | Focus surface | USEQ-9a → USEQ-9b → WDG-37a/b |
 | Cover Area tiling | USEQ-8a/b → WDG-29 → WDG-52 |
-| Sub-sequence axis order | USEQ-10 → PLUS-14, OW-11 (one test case), WDG-33c (grid-only popup) |
+| Sub-sequence axis order | USEQ-10 → PLUS-14, OW-7 (one test case), WDG-33c (grid-only popup) |
 | Plate positions without z | USEQ-1 (upstream #276) → WDG-39 |
 <!-- markdownlint-enable MD013 -->
 
-The viewer and data-saving features (PLUS-10/11/12, OW-6/10, NDV-10/11) have no
+The viewer and data-saving features (PLUS-10/11/12, OW-5/6, NDV-10/11) have no
 partner PR upstream: their consumer is pymmcore-gui.
 
 ## Overlap with other people's open upstream PRs
@@ -117,8 +117,8 @@ Check these before opening the PRs that overlap, and comment on them first.
 | pymmcore-widgets #564 (alandolt), keep positions when the FOV changes | fork commit `321e6c43` | The fork already follows it: review #564, no PR of ours |
 | pymmcore-plus #630 (ieivanov) and #618 (marktsuchida), CoreLog and log rotation | PLUS-9 | Same Windows problem, other fixes: agree on one |
 | pymmcore-plus #609 (tlambert03), UniMMCore refactor; #637 (hinderling) | PLUS-21 to PLUS-24 | Wait for #609, then rebase |
-| ome-writers #150 (tlambert03), raise TIFF writer-thread errors | OW-8 | Land #150 first, rebase the writer pool on it |
-| ome-writers #139 (aaronkanzer, closed unmerged), frame counts in stubs | OW-2 | Credit it in OW-2 |
+| ome-writers #150 (tlambert03), raise TIFF writer-thread errors | OW-2 | Merged (`3f4e143`): merge it into `cite`, port the writer pool onto it |
+| ome-writers #141, #143, #145 (tlambert03), multi-file OME-TIFF fixes | fork `5d882cd`, `0f2a3d6`, `ac0000f` | Merged: those fork fixes are dropped (see OME_WRITERS.md) |
 | ndv #285 (kephale), canvas and camera APIs | NDV-11 | Agree on the public API with it |
 <!-- markdownlint-enable MD013 -->
 
@@ -144,13 +144,14 @@ Check these before opening the PRs that overlap, and comment on them first.
 
 ## Suggested order
 
-1. **Independent fixes, in parallel**: USEQ-1, PLUS-1 to PLUS-8, OW-1 to OW-4,
-   NDV-1 to NDV-6, WDG-1 to WDG-14, your four open widget PRs (WDG-18, 54, 57,
-   58), and the other `fix` PRs of pymmcore-widgets.
+1. **Independent fixes, in parallel**: USEQ-1, PLUS-1 to PLUS-8, OW-1 then
+   OW-2a and OW-2b (the plate speedups, first of ome-writers), OW-4, OW-7 to
+   OW-10, NDV-1 to NDV-6, WDG-1 to WDG-14, your four open widget PRs (WDG-18,
+   54, 57, 58), and the other `fix` PRs of pymmcore-widgets.
 2. **useq-schema features**: USEQ-2 to USEQ-9, then ask for a useq-schema
    release.
-3. **pymmcore-plus and ome-writers features**: PLUS-10 to PLUS-20 and OW-5 to
-   OW-12, then releases.
+3. **pymmcore-plus and ome-writers features**: PLUS-10 to PLUS-20, OW-3,
+   OW-5 and OW-6, then releases.
 4. **pymmcore-widgets features** that need those releases (WDG-29, 36, 37, 39,
    52).
 5. **pymmcore-widgets visible changes** (WDG-28, 30, 40a to 40d, 42), one per
