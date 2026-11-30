@@ -281,7 +281,7 @@ def _default_max_memory_gb() -> float:
     from pymmcore_gui._utils import system_memory_gb
 
     _, available_gb = system_memory_gb()
-    return round(available_gb * 0.6, 1)
+    return max(round(available_gb * 0.6, 1), 0.1)
 
 
 def _default_camera_buffer_gb() -> float:
