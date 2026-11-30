@@ -143,6 +143,9 @@ class PreferencesDialog(QDialog):
       any unsaved edit here and closes the dialog.
     """
 
+    # whether __init__ has built the buttons whose icons follow the theme
+    _built = False
+
     def __init__(
         self, acquire_page: AcquirePage, parent: QWidget | None = None
     ) -> None:
@@ -167,6 +170,7 @@ class PreferencesDialog(QDialog):
         outer.addWidget(widgets_group)
 
         self._apply_icons()
+        self._built = True
 
     # ── theming ──────────────────────────────────────────────────
 
@@ -196,7 +200,7 @@ class PreferencesDialog(QDialog):
             checkbox.setIconSize(size)
 
     def changeEvent(self, a0: QEvent | None) -> None:
-        if a0 is not None and a0.type() == QEvent.Type.StyleChange:
+        if self._built and a0 is not None and a0.type() == QEvent.Type.StyleChange:
             self._apply_icons()
         super().changeEvent(a0)
 

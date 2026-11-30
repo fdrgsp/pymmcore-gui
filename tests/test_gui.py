@@ -46,7 +46,7 @@ from pymmcore_gui._qt.QtAds import (
     DockWidgetArea,
     SideBarLocation,
 )
-from pymmcore_gui._qt.QtCore import QPoint, QRect, QSize, Qt, Signal
+from pymmcore_gui._qt.QtCore import QEvent, QPoint, QRect, QSize, Qt, Signal
 from pymmcore_gui._qt.QtGui import (
     QAction,
     QActionGroup,
@@ -68,6 +68,7 @@ from pymmcore_gui._qt.QtWidgets import (
     QDialog,
     QDoubleSpinBox,
     QFileDialog,
+    QGroupBox,
     QLabel,
     QMenu,
     QMessageBox,
@@ -2238,6 +2239,23 @@ def test_preferences_show_widgets_lists_hideable_panels(
     assert all(cb.isChecked() for cb in checkboxes.values())
     assert PanelKey.MDA in checkboxes
     assert not page.hidden_panels()
+
+
+def test_preferences_dialog_survives_a_style_change_while_building(
+    mmcore: CMMCorePlus, qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A theme change reaching the dialog before its buttons exist is harmless."""
+    page = AcquirePage(mmcore)
+    qtbot.addWidget(page)
+    build = PreferencesDialog._build_memory_group
+
+    def _build_memory_group(self: PreferencesDialog) -> QGroupBox:
+        QApplication.sendEvent(self, QEvent(QEvent.Type.StyleChange))
+        return build(self)
+
+    monkeypatch.setattr(PreferencesDialog, "_build_memory_group", _build_memory_group)
+    dlg = _widgets_dialog(page, qtbot)
+    assert not dlg._apply_btn.icon().isNull()
 
 
 def test_preferences_show_widgets_hides_button_and_closes_panel(
