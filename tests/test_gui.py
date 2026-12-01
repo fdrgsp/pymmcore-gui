@@ -2127,7 +2127,7 @@ def test_stage_explorer_marks_mda_positions(mmcore: CMMCorePlus, qtbot: QtBot) -
     explorer.show_mda_positions = True
 
     def marked() -> list[list[float]]:
-        markers: Any = explorer._mda_pos_markers  # vispy internals, loosely typed
+        markers: Any = explorer._mda_marks.dots  # vispy internals, loosely typed
         if markers.parent is None:
             return []
         points: list[list[float]] = markers._data["a_position"][:, :2].tolist()
@@ -2153,6 +2153,46 @@ def test_stage_explorer_marks_mda_positions(mmcore: CMMCorePlus, qtbot: QtBot) -
     assert explorer.toolBar().show_mda_positions_action.isEnabled()
 
 
+def test_stage_explorer_highlights_selected_positions(
+    mmcore: CMMCorePlus, qtbot: QtBot
+) -> None:
+    """Positions selected in the MDA table are highlighted on the map."""
+    page = AcquirePage(mmcore)
+    qtbot.addWidget(page)
+    page._mda.stage_positions.setValue(
+        [useq.Position(x=1, y=2), useq.Position(x=3, y=4)]
+    )
+    page._mda.revealAxis("p")
+    page.panel_button(PanelKey.STAGE_EXPLORER).click()
+    explorer = page.panel_widget(PanelKey.STAGE_EXPLORER)
+    assert isinstance(explorer, ThemedStageExplorer)
+    explorer.show_mda_positions = True
+
+    def highlighted() -> list[list[float]]:
+        dots: Any = explorer._mda_highlight.dots  # vispy internals, loosely typed
+        if dots.parent is None:
+            return []
+        points: list[list[float]] = dots._data["a_position"][:, :2].tolist()
+        return points
+
+    assert highlighted() == []
+    page._mda.stage_positions.table().selectRow(1)
+    assert highlighted() == [[3, 4]]
+
+    page._mda.tab_wdg.setChecked(page._mda.stage_positions, False)
+    assert highlighted() == []
+    page._mda.tab_wdg.setChecked(page._mda.stage_positions, True)
+    assert highlighted() == [[3, 4]]
+
+    page._mda.stage_positions.table().clearSelection()
+    assert highlighted() == []
+
+    # the other editor flavor's table is connected instead
+    page._set_mda_kind(MdaKind.TOPBAR)
+    page._mda.stage_positions.table().selectRow(0)
+    assert highlighted() == [[1, 2]]
+
+
 @pytest.mark.parametrize("kind", [MdaKind.COLLAPSIBLE, MdaKind.TOPBAR])
 def test_stage_explorer_hides_positions_of_unused_axis(
     mmcore: CMMCorePlus, qtbot: QtBot, kind: str
@@ -2167,7 +2207,7 @@ def test_stage_explorer_hides_positions_of_unused_axis(
     explorer = page.panel_widget(PanelKey.STAGE_EXPLORER)
     assert isinstance(explorer, ThemedStageExplorer)
     explorer.show_mda_positions = True
-    markers: Any = explorer._mda_pos_markers  # vispy internals, loosely typed
+    markers: Any = explorer._mda_marks.dots  # vispy internals, loosely typed
     assert markers.parent is not None
 
     page._mda.tab_wdg.setChecked(page._mda.stage_positions, False)
