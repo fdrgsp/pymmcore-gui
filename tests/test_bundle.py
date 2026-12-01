@@ -182,3 +182,13 @@ def test_bundled_app_stitches(tmp_path: Path, fmt: str) -> None:
     result = jobdir.read_result()
     assert result is not None, log
     assert all(group.output.exists() for group in result.groups)
+
+
+def test_unicore_flag_is_refused() -> None:
+    """The standalone app never runs Python devices: `-u` exits with a message."""
+    result = subprocess.run(
+        [str(APP), "-u"], capture_output=True, timeout=READY_TIMEOUT
+    )
+    assert result.returncode == 1
+    if os.name != "nt":  # the Windows build is windowed: no console to write to
+        assert b"pyMM run from source" in result.stderr
