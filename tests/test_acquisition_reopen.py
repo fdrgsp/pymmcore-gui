@@ -10,6 +10,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 import useq
+from cmap import Colormap
 from ome_writers import (
     AcquisitionSettings,
     OmeTiffFormat,
@@ -33,6 +34,7 @@ if TYPE_CHECKING:
     from pytestqt.qtbot import QtBot
 
     from pymmcore_gui._array_viewer import MMArrayViewer
+    from pymmcore_gui._settings import Settings
 
 
 @pytest.fixture
@@ -169,6 +171,24 @@ def test_open_acquisition_creates_tab_with_filename_title(
     assert viewer.source_title == path.name
     docks = [dw for dw in page.viewers._records if dw.windowTitle() == path.name]
     assert docks, [dw.windowTitle() for dw in page.viewers._records]
+
+
+def test_open_acquisition_uses_the_remembered_channel_luts(
+    mmcore: CMMCorePlus, qtbot: QtBot, tmp_path: Path, settings: Settings
+) -> None:
+    settings.remember_channel_lut("Channel", "FITC", "cmap:cyan")
+    page = AcquirePage(mmcore)
+    qtbot.addWidget(page)
+    seq = useq.MDASequence(channels=_ch("DAPI", "FITC"))
+    viewer = _open(page, _write_acquisition(seq, tmp_path / "a.ome.tiff"))
+
+    luts = viewer.display_model.luts
+    assert luts[0].cmap.name.endswith("green")
+    assert luts[1].cmap.name == "cmap:cyan"
+
+    # a LUT chosen on the reopened data is remembered for the next run
+    luts[0].cmap = Colormap("magenta")
+    assert settings.channel_lut("Channel", "DAPI") == "cmap:magenta"
 
 
 def test_open_acquisition_does_not_emit_mda_viewer_created(
