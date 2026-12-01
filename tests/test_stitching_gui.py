@@ -913,6 +913,21 @@ def test_reopened_mosaic_offers_reuse_and_stage_moves(
     assert mmcore.getXYPosition() == pytest.approx((105.0, 203.0), abs=0.01)
 
 
+def test_reopened_mosaic_uses_the_remembered_channel_luts(
+    qtbot: QtBot,
+    gui_with_stitching: Any,
+    mmcore: CMMCorePlus,
+    tmp_path: Path,
+    settings: Settings,
+) -> None:
+    settings.remember_channel_lut("Channel", "FITC", "cmap:cyan")
+    # the mosaic's channels are its source's (FITC), not its own file's (DAPI)
+    seq = useq.MDASequence(channels=(useq.Channel(config="FITC", exposure=10),))
+    mosaic = _fake_mosaic(qtbot, mmcore, tmp_path, sequence=seq.model_dump(mode="json"))
+    viewer = gui_with_stitching.acquire.viewers.open_acquisition(mosaic)
+    assert viewer.display_model.luts[0].cmap.name == "cmap:cyan"
+
+
 def _restitch_request(mosaic: Path) -> Any:
     from pymmcore_gui._acquisition_loader import open_acquisition
     from pymmcore_gui._ndv_viewers import StitchedMosaic
