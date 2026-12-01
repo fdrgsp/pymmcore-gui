@@ -619,6 +619,8 @@ class AcquireViewersManager(QObject):
             viewer._reuse_mda_callback = lambda: self.reuseMDARequested.emit(
                 sequence, title
             )
+        if viewer.mda_sequence is not None:
+            self._channel_luts.bind(viewer, viewer.mda_sequence)
         # So the Save button re-exports this acquisition's *real* recovered
         # metadata (dimensions, physical scale, channel names, summary
         # metadata) instead of falling back to stamping the microscope's
@@ -656,7 +658,7 @@ class AcquireViewersManager(QObject):
             view, scales=_extract_scales(sequence, meta), auto_hide_z_buttons=True
         )
         viewer.set_acquisition_running(True)
-        self._channel_luts.bind_live_mda(viewer, sequence)
+        self._channel_luts.bind(viewer, sequence)
         widget = viewer.widget()
         sha = str(sequence.uid)[:8]
         widget.setObjectName(f"ndv-{sha}")
