@@ -27,7 +27,7 @@ def _viewer(*colors: str) -> ndv.ArrayViewer:
     )
 
 
-def test_live_mda_remembers_luts_by_channel_identity() -> None:
+def test_viewer_remembers_luts_by_channel_identity() -> None:
     settings = SettingsV1()
     memory = ChannelLUTMemory(settings)
     sequence = useq.MDASequence(
@@ -37,7 +37,7 @@ def test_live_mda_remembers_luts_by_channel_identity() -> None:
         )
     )
     first = _viewer("green", "magenta")
-    memory.bind_live_mda(first, sequence)
+    memory.bind(first, sequence)
 
     first.display_model.luts[0].cmap = Colormap("cyan")
 
@@ -45,7 +45,7 @@ def test_live_mda_remembers_luts_by_channel_identity() -> None:
     assert settings.channel_lut("Channel", "FITC") is None
 
     second = _viewer("green", "magenta")
-    memory.bind_live_mda(second, sequence)
+    memory.bind(second, sequence)
 
     assert second.display_model.luts[0].cmap.name == "cmap:cyan"
     assert second.display_model.luts[1].cmap.name.endswith("magenta")
@@ -61,14 +61,14 @@ def test_same_preset_in_different_groups_has_independent_lut() -> None:
     memory = ChannelLUTMemory(settings)
 
     fluorescence = _viewer("green")
-    memory.bind_live_mda(
+    memory.bind(
         fluorescence,
         useq.MDASequence(
             channels=(useq.Channel(group="Fluorescence", config="DAPI", exposure=10),)
         ),
     )
     camera_mode = _viewer("green")
-    memory.bind_live_mda(
+    memory.bind(
         camera_mode,
         useq.MDASequence(
             channels=(useq.Channel(group="Camera mode", config="DAPI", exposure=10),)
