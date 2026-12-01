@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 
 class ChannelLUTMemory:
-    """Bind live MDA LUT models to persistent microscope-channel preferences.
+    """Bind a viewer's LUT models to persistent microscope-channel preferences.
 
     ndv identifies LUTs by array index, but those indices are local to one
     viewer.  Micro-Manager channel group/preset pairs are stable across runs,
@@ -25,7 +25,7 @@ class ChannelLUTMemory:
     def __init__(self, settings: Settings | None = None) -> None:
         self._settings = settings or Settings.instance()
 
-    def bind_live_mda(self, viewer: ndv.ArrayViewer, sequence: MDASequence) -> None:
+    def bind(self, viewer: ndv.ArrayViewer, sequence: MDASequence) -> None:
         """Apply remembered LUTs and observe later user changes in ``viewer``."""
         luts = getattr(viewer.display_model, "luts", None)
         if luts is None:
