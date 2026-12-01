@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from functools import partial
 from typing import TYPE_CHECKING, cast
 
+import useq
 from pymmcore_plus import CMMCorePlus
 from pymmcore_widgets.useq_widgets import PYMMCW_METADATA_KEY, MDASequenceWidget
 from superqt.iconify import QIconifyIcon
@@ -82,7 +83,6 @@ from pymmcore_gui.widgets._toolbars import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping
 
-    import useq
     from pymmcore_plus.autofocus import AutofocusResult
     from pymmcore_widgets import CameraRoiWidget
 
@@ -583,6 +583,8 @@ class AcquirePage(TabPage):
         )
         widget.stage_positions.valueChanged.connect(self._sync_explorer_positions)
         widget.tab_wdg.tabChecked.connect(self._sync_explorer_positions)
+        if selection := widget.stage_positions.table().selectionModel():
+            selection.selectionChanged.connect(self._sync_explorer_highlight)
         self._sync_explorer_positions()
 
     def _unbind_mda(self) -> None:
@@ -601,6 +603,8 @@ class AcquirePage(TabPage):
                 self._sync_explorer_positions
             )
             widget.tab_wdg.tabChecked.disconnect(self._sync_explorer_positions)
+            if selection := widget.stage_positions.table().selectionModel():
+                selection.selectionChanged.disconnect(self._sync_explorer_highlight)
 
     def _mda_widget_for(self, kind: str) -> QWidget:
         """Return the MDA editor for *kind*, building and caching it once."""
@@ -1083,6 +1087,25 @@ class AcquirePage(TabPage):
         mda = self._mda
         used = mda.tab_wdg.isAxisUsed("p")
         explorer.set_mda_positions(mda.stage_positions.value() if used else ())
+        self._sync_explorer_highlight()
+
+    def _sync_explorer_highlight(self, *_: object) -> None:
+        """Highlight in an open Stage Explorer the positions selected in the table."""
+        if (widget := self._panels[PanelKey.STAGE_EXPLORER].widget) is None:
+            return
+        explorer = cast("ThemedStageExplorer", widget)
+        selected: list[useq.Position] = []
+        table = self._mda.stage_positions.table()
+        selection = table.selectionModel()
+        if selection is not None and self._mda.tab_wdg.isAxisUsed("p"):
+            for index in selection.selectedRows():
+                row = table.rowData(index.row())
+                selected.append(
+                    useq.Position(
+                        x=row.get("x"), y=row.get("y"), sequence=row.get("sequence")
+                    )
+                )
+        explorer.set_highlighted_mda_positions(selected)
 
     def refresh_stage_explorer_pixel_geometry(self) -> None:
         """Refresh an open Stage Explorer after pixel configs are committed."""
