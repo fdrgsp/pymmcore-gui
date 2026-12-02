@@ -116,7 +116,7 @@ Check these before opening the PRs that overlap, and comment on them first.
 | pymmcore-widgets #561 (gselzer), `ShuttersWidget` → `ShutterWidget` | WDG-13 | Open WDG-13 after it |
 | pymmcore-widgets #564 (alandolt), keep positions when the FOV changes | fork commit `321e6c43` | The fork already follows it: review #564, no PR of ours |
 | pymmcore-plus #630 (ieivanov) and #618 (marktsuchida), CoreLog and log rotation | PLUS-9 | Same Windows problem, other fixes: agree on one |
-| pymmcore-plus #609 (tlambert03), UniMMCore refactor; #637 (hinderling) | PLUS-21 to PLUS-24 | Wait for #609, then rebase |
+| pymmcore-plus #609 (tlambert03), UniMMCore refactor; #637 (hinderling) | PLUS-21 to PLUS-25 | Wait for #609, then rebase (PLUS-25 may not be needed) |
 | ome-writers #150 (tlambert03), raise TIFF writer-thread errors | OW-2 | Merged (`3f4e143`): merge it into `cite`, port the writer pool onto it |
 | ome-writers #141, #143, #145 (tlambert03), multi-file OME-TIFF fixes | fork `5d882cd`, `0f2a3d6`, `ac0000f` | Merged: those fork fixes are dropped (see OME_WRITERS.md) |
 | ndv #285 (kephale), canvas and camera APIs | NDV-11 | Agree on the public API with it |

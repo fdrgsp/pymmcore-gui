@@ -13,8 +13,9 @@ The fork adds:
 - **Autofocus**: a `pymmcore_plus.autofocus` package (scores, searches,
   routines, a registry), the engine running software autofocus, a hardware
   Z search, and keeping a hardware autofocus locked (PLUS-15 to PLUS-20).
-- **UniMMCore**: saving Python devices in a config file, and loading a config
-  past a broken Python device (PLUS-21 to PLUS-24).
+- **UniMMCore**: saving Python devices in a config file, loading a config past
+  a broken Python device, and the auto shutter with Python devices (PLUS-21 to
+  PLUS-25).
 
 ## Summary
 
@@ -54,6 +55,7 @@ The fork adds:
 | PLUS-23 | fix | UniMMCore emits no events until a config load ends | S | upstream #609 | – |
 | PLUS-24a | fix | Unloading a Python device always completes | M | upstream #609 | – |
 | PLUS-24b | feat | Load a config past broken Python devices | M | PLUS-24a | – |
+| PLUS-25 | fix | Auto shutter with a Python camera or shutter | S | upstream #609 | – |
 <!-- markdownlint-enable MD013 -->
 
 ---
@@ -274,8 +276,8 @@ need no hardware.
 ### PLUS-18b: routine registry, `oughtafocus`, `run_software_autofocus`
 
 *feat · M (`_registry.py` and `oughtafocus` in `_routines.py`) · from
-`5fe4917`, `4662b90`, `01e7153`, `3fd94cf`, `5de1561` · needs PLUS-15, 17b,
-18a*
+`5fe4917`, `4662b90`, `01e7153`, `3fd94cf`, `5de1561`, `65db725` · needs
+PLUS-15, 17b, 18a*
 
 - `register_software_autofocus`, `available_methods` (most generally useful
   first), `get_method`, `settings_model`.
@@ -284,6 +286,9 @@ need no hardware.
   locked hardware autofocus off).
 - `oughtafocus` keeps the stage within its limits and goes back to its start
   on failure or cancel.
+- Images are snapped with `core._do_snap_image()`: no `imageSnapped`, so a live
+  preview doesn't flicker through them, and a Python camera works (the base
+  class's `snapImage` skips it).
 
 ### PLUS-18c: `jaf` and `duo` routines
 
@@ -401,3 +406,26 @@ skipped together with its hub's peripherals and every line that names it, and
 each failure reaches the callback as a `PyDeviceLoadError`. The whole file is
 read first, so devices declared later are known too. C++ errors still fail the
 load, and without a callback nothing changes.
+
+### PLUS-25: auto shutter with a Python camera or shutter
+
+*fix · S · `c8e8d9b` · needs #609 settled*
+
+MMCore runs the auto shutter inside its own snap and sequence code, so with a
+Python camera, or a Python shutter, it never opened: frames were dark, although
+`snapImage` still announced the shutter's `State` as 1, then 0. UniMMCore now
+does what MMCore does, only when one of the two is a Python device:
+
+- A snap opens the shutter, waits, exposes, closes it and waits.
+- A sequence opens it and waits before starting, and closes it, without waiting,
+  when it is stopped, ends by itself or fails. A Python camera's acquisition
+  thread closes it. A finite sequence of a C++ camera has no reliable end signal
+  to act on (MMCore's arrives late, maybe during the next sequence), so a thread
+  polls for its end every 10 ms.
+- Each sequence has its own handle: the end of one never closes the shutter of
+  the next.
+- If the auto shutter is turned off during a sequence, the shutter stays open.
+- `setShutterOpen` on a Python shutter also emits `shutterOpenChanged`, as
+  MMCore does for its own.
+
+Drop it if #609 lands first: the C++ core then drives Python devices itself.
