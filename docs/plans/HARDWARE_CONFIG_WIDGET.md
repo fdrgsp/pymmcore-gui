@@ -1,6 +1,6 @@
 # `HardwareConfigWidget`: move the Hardware tab's editor to pymmcore-widgets
 
-Status: not started.
+Status: steps 1 to 3 are done, and step 4 for `cite-stitching`.
 
 The Hardware tab is a good hardware configuration editor, but only pymmcore-gui
 can use it. Extract it into pymmcore-widgets as a plain `QWidget`,
