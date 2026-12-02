@@ -89,10 +89,12 @@ overwrite the values in use.
 
 ### PLUS-4: model links peripherals by hub label
 
-*fix · S · `5509df6`*
+*fix · S · `5509df6`, `b60759f`*
 
-`get_available_devices` looked hubs up by adapter name where it needs the
-loaded label.
+`get_available_devices` looked hubs up by label where it needs the adapter name,
+so a hub labelled otherwise had no peripherals. With that alone, each of two
+identical hubs would offer the peripherals of both: the second commit tells them
+apart by label.
 
 ### PLUS-5: discovery forgets uninstalled Micro-Manager
 
