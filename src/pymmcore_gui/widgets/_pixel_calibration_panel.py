@@ -408,7 +408,7 @@ class _FrameCore:
         they would also pull the Acquire page's Preview through every one of them
         and push the user's own snaps out of its album.
         """
-        super(CMMCorePlus, self._core).snapImage()
+        self._core._do_snap_image()
 
     def getImage(self) -> np.ndarray:
         """Return a copy and publish it with the current stage position."""

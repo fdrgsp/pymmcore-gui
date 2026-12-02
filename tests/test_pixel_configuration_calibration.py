@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 import numpy as np
 import pytest
+from pymmcore_plus.experimental.unicore import SimpleCameraDevice, UniMMCore
 from superqt.cmap import QColormapComboBox
 
 from pymmcore_gui._pixel_calibration import (
@@ -31,6 +32,7 @@ from pymmcore_gui._qt.QtWidgets import (
 )
 from pymmcore_gui._theme import DARK_THEME, LIGHT_THEME, qcolor, set_theme, theme
 from pymmcore_gui.widgets._configurations import ConfigurationsPage
+from pymmcore_gui.widgets._pixel_calibration_panel import _FrameCore
 from pymmcore_gui.widgets._tab_page import TabPage
 from pymmcore_gui.widgets._toolbars import LiveButton, SnapButton
 
@@ -722,6 +724,52 @@ def test_snap_frame_worker_restores_and_finishes_cleanly(
 
     assert not panel.isRunning()
     assert panel._phase_label.text() == "Frame snapped - Hardware state restored"
+
+
+class _CountingCamera(SimpleCameraDevice):
+    """A Python camera whose every pixel is the number of frames snapped so far."""
+
+    _count = 0
+
+    def get_exposure(self) -> float:
+        return 1.0
+
+    def set_exposure(self, exposure: float) -> None: ...
+
+    def sensor_shape(self) -> tuple[int, int]:
+        return (4, 4)
+
+    def dtype(self) -> type[np.uint8]:
+        return np.uint8
+
+    def snap(self, buffer: np.ndarray) -> dict:
+        self._count += 1
+        buffer[:] = self._count
+        return {}
+
+
+@pytest.mark.parametrize("camera", ["Camera", "PyCamera"])
+def test_calibration_snaps_silently_on_unicore(camera: str) -> None:
+    core = UniMMCore()
+    core.loadDevice("Camera", "DemoCamera", "DCam")
+    core.loadDevice("XY", "DemoCamera", "DXYStage")
+    core.loadPyDevice("PyCamera", _CountingCamera())
+    core.initializeAllDevices()
+    core.setCameraDevice(camera)
+    announced: list[str] = []
+    core.events.imageSnapped.connect(announced.append)
+    frames: list[object] = []
+    proxy = _FrameCore(core, "XY", frames.append)
+
+    images = []
+    for _ in range(2):
+        proxy.snapImage()
+        images.append(proxy.getImage())
+
+    if camera == "PyCamera":
+        assert [int(image.max()) for image in images] == [1, 2]
+    assert len(frames) == 2
+    assert announced == []
 
 
 def test_unsaved_resolution_row_can_preview_before_first_core_save(
