@@ -191,8 +191,8 @@ it is restored exactly once on the way out, including when the routine fails
 partway — and if *applying* it fails partway, the part already applied is rolled
 back.
 
-By default, autofocus images are acquired through the base `CMMCore.snapImage`,
-so they do not reach a live preview or any frame handler. They are diagnostic:
+By default, autofocus images skip `CMMCorePlus.snapImage` and its events, so
+they do not reach a live preview or any frame handler. They are diagnostic:
 scored and discarded, never saved. The `show_images` setting of `oughtafocus`
 and `jaf` sends them through `CMMCorePlus.snapImage` instead, so the search can
 be watched while it happens — useful when setting a routine up, and off by
