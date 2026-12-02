@@ -89,7 +89,7 @@ overwrite the values in use.
 
 ### PLUS-4: model links peripherals by hub label
 
-*fix · S · `5509df6`, `b60759f`*
+*fix · S · `5509df6`, `04b85a9`*
 
 `get_available_devices` looked hubs up by label where it needs the adapter name,
 so a hub labelled otherwise had no peripherals. With that alone, each of two
