@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from contextlib import suppress
 from typing import TYPE_CHECKING
 
@@ -25,7 +26,7 @@ from pymmcore_gui._theme._light import LIGHT_THEME
 from pymmcore_gui._theme._pixel_sizes import rescale_pixel_sizes
 from pymmcore_gui._theme._qt import color_to_qcolor, to_qpalette
 from pymmcore_gui._theme._scaled_view import ScaledThemeView
-from pymmcore_gui._theme._style import MicroscopeStyle
+from pymmcore_gui._theme._style import SPLITTER_HOVER_ALPHA, MicroscopeStyle
 from pymmcore_gui._theme._tooltips import install_tooltips
 from pymmcore_gui._theme._types import (
     Color,
@@ -248,24 +249,26 @@ def qcolor(c: Color) -> QColor:
     return color_to_qcolor(c)
 
 
-def dock_chrome_stylesheet() -> str:
-    """CSS to append to any QtAds ``CDockManager``'s stylesheet for this theme.
+def dock_chrome_stylesheet(base: str) -> str:
+    """Adapt *base*, a QtAds ``CDockManager``'s built-in stylesheet, to this theme.
 
     ADS ships its own built-in sheet written almost entirely against
     ``palette(...)`` roles, which tracks this app's light/dark themes for
-    free. The exception is inactive dock-tab labels: ``palette(dark)``, a
+    free. One exception is inactive dock-tab labels: ``palette(dark)``, a
     *shadow* role, renders near-black on a near-black dark-theme tab and is
     effectively invisible -- this re-points both tab states at the theme's
     own text colors instead, plus the "blank" placeholder an empty dock area
-    shows. Meant to be *appended* to a manager's existing stylesheet (its own
-    built-in one, captured before this is first applied), never to replace
-    it -- every other rule, including the title-bar `qproperty-icon`s, must
-    stay intact. Shared by every ``CDockManager`` in the app (see
-    ``AcquirePage._apply_dock_style`` and ``StagesPanel``) so nested managers
-    match the outer one instead of falling back to ADS's unthemed default.
+    shows. The other is the flat splitter handles: their rule is removed, as a
+    later rule cannot hand them back to ``MicroscopeStyle``. Every other rule,
+    including the title-bar `qproperty-icon`s, stays intact. Shared by every
+    ``CDockManager`` in the app (see ``AcquirePage._apply_dock_style`` and
+    ``StagesPanel``) so nested managers match the outer one instead of falling
+    back to ADS's unthemed default.
     """
     t = theme()
-    return f"""
+    a = t.accent
+    base = re.sub(r"[^{}]*ads--CDockSplitter::handle\s*\{[^}]*\}", "", base)
+    return f"""{base}
         ads--CDockWidgetTab QLabel {{
             color: {qcolor(t.text_secondary).name()};
         }}
@@ -277,6 +280,9 @@ def dock_chrome_stylesheet() -> str:
         }}
         ads--CAutoHideTab[activeTab="true"] {{
             color: {qcolor(t.text_primary).name()};
+        }}
+        ads--CResizeHandle:hover {{
+            background: rgba({a.red}, {a.green}, {a.blue}, {SPLITTER_HOVER_ALPHA});
         }}
         QWidget#blank {{
             background-color: {qcolor(t.bg_deepest).name()};

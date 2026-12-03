@@ -931,7 +931,7 @@ def test_acquire_inactive_dock_tab_labels_are_visible(
     ADS's built-in stylesheet colors an inactive ``CDockWidgetTab`` label with
     ``palette(dark)`` -- a shadow role that renders near-black on the dark
     theme's near-black tab background, effectively invisible (see
-    ``_apply_dock_style``'s docstring). The active tab must stay visually
+    ``dock_chrome_stylesheet``'s docstring). The active tab must stay visually
     distinct from the inactive ones.
     """
     set_theme(DARK_THEME)
