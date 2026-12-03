@@ -917,7 +917,6 @@ class MicroManagerGUI(QMainWindow):
         idx = self._stack.indexOf(self._acquire)
         if idx >= 0:
             self._mode_tabs._select(idx)
-            self._stack.setCurrentIndex(idx)
 
     def _select_startup_tab(self) -> None:
         """Open on Hardware Setup — or on Installation if there's nothing to run.
@@ -1009,7 +1008,7 @@ class MicroManagerGUI(QMainWindow):
         self._mda_status.set_idle_visible(self._stack.currentWidget() is self._acquire)
 
     def _on_mode_tab_changed(self, index: int) -> None:
-        """Gate leaving Configurations with unsaved group/pixel edits.
+        """Gate leaving Hardware Setup or Configurations with unsaved edits.
 
         ``ModeTabBar._select`` already flipped the clicked tab's visual state
         (and emitted this signal) before this runs, so a cancelled switch has
@@ -1020,8 +1019,15 @@ class MicroManagerGUI(QMainWindow):
         current_index = self._stack.currentIndex()
         if index == current_index:
             return
-        configuration_index = self._stack.indexOf(self._configurations)
-        if current_index == configuration_index and self._configurations.is_dirty():
+        current = self._stack.currentWidget()
+        if current is self._hardware and self._hardware.is_dirty():
+            choice = self._prompt_unsaved_hardware_changes()
+            if choice == "cancel" or (
+                choice == "save_file" and not self._hardware.save_config()
+            ):
+                self._mode_tabs._select(current_index)
+                return
+        elif current is self._configurations and self._configurations.is_dirty():
             choice = self._prompt_unsaved_configuration_changes()
             if choice == "cancel":
                 self._mode_tabs._select(current_index)
@@ -1042,42 +1048,60 @@ class MicroManagerGUI(QMainWindow):
 
         Returns "save_core", "save_file", "discard", or "cancel".
         """
-        dirty_parts = self._configurations.dirty_parts()
+        role = QMessageBox.ButtonRole
+        return self._prompt_unsaved(
+            "There are unsaved changes in "
+            f"{' and '.join(self._configurations.dirty_parts())}.\n\n"
+            '"Save to core" applies them to the running session only. '
+            '"Save to file" also writes them to the .cfg file.',
+            {
+                "save_core": ("Save to core", role.AcceptRole, "subtle"),
+                "save_file": ("Save to file…", role.AcceptRole, "primary"),
+                "discard": (
+                    "Discard changes and continue",
+                    role.DestructiveRole,
+                    "danger",
+                ),
+            },
+        )
+
+    def _prompt_unsaved_hardware_changes(self) -> str:
+        """Ask whether to save the hardware edits before leaving the page.
+
+        They are already in the core, and stay there if not saved.
+
+        Returns "save_file", "leave", or "cancel".
+        """
+        role = QMessageBox.ButtonRole
+        return self._prompt_unsaved(
+            "The hardware changes are in use, but not saved to a .cfg file.",
+            {
+                "save_file": ("Save to file…", role.AcceptRole, "primary"),
+                "leave": ("Leave without saving", role.DestructiveRole, "subtle"),
+            },
+        )
+
+    def _prompt_unsaved(
+        self, text: str, choices: dict[str, tuple[str, QMessageBox.ButtonRole, str]]
+    ) -> str:
+        """Ask which of `choices` (label, role and variant) to take, or "cancel"."""
         msg = QMessageBox(self)
         msg.setIcon(QMessageBox.Icon.Warning)
         msg.setWindowTitle("Unsaved changes")
-        msg.setText(
-            f"There are unsaved changes in {' and '.join(dirty_parts)}.\n\n"
-            '"Save to core" applies them to the running session only. '
-            '"Save to file" also writes them to the .cfg file.'
-        )
-        save_core_btn = msg.addButton("Save to core", QMessageBox.ButtonRole.AcceptRole)
-        save_file_btn = msg.addButton(
-            "Save to file…", QMessageBox.ButtonRole.AcceptRole
-        )
-        discard_btn = msg.addButton(
-            "Discard changes and continue", QMessageBox.ButtonRole.DestructiveRole
-        )
-        cancel_btn = msg.addButton(QMessageBox.StandardButton.Cancel)
-        for button, variant in (
-            (save_core_btn, "subtle"),
-            (save_file_btn, "primary"),
-            (discard_btn, "danger"),
-            (cancel_btn, "subtle"),
-        ):
+        msg.setText(text)
+        buttons = {
+            choice: (msg.addButton(label, role), variant)
+            for choice, (label, role, variant) in choices.items()
+        }
+        buttons["cancel"] = (msg.addButton(QMessageBox.StandardButton.Cancel), "subtle")
+        for button, variant in buttons.values():
             if button is not None:
                 button.setProperty("variant", variant)
-        msg.setDefaultButton(save_file_btn)
+        msg.setDefaultButton(buttons["save_file"][0])
         msg.exec()
 
         clicked = msg.clickedButton()
-        if clicked is save_core_btn:
-            return "save_core"
-        if clicked is save_file_btn:
-            return "save_file"
-        if clicked is discard_btn:
-            return "discard"
-        return "cancel"
+        return next((c for c, (b, _) in buttons.items() if b is clicked), "cancel")
 
     def _on_pixel_calibration_running(self, running: bool) -> None:
         """Keep other microscope workflows unavailable during stage calibration."""

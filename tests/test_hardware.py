@@ -14,6 +14,7 @@ from pymmcore_gui._qt.QtWidgets import (
     QPushButton,
 )
 from pymmcore_gui.widgets._hardware import HardwareSetupPage
+from pymmcore_gui.widgets._warning_label import UnsavedLabel
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -36,6 +37,18 @@ def test_hardware_toolbar_replaces_the_editor_buttons(page: HardwareSetupPage) -
     assert all(button.focusPolicy() == Qt.FocusPolicy.NoFocus for button in buttons)
     assert page._editor._buttons.isHidden()
     assert page.left.isHidden()
+
+
+def test_hardware_toolbar_warns_of_unsaved_changes(
+    page: HardwareSetupPage, tmp_path: Path
+) -> None:
+    label = page.toolbar.findChild(UnsavedLabel)
+    assert label is not None
+    assert label.isHidden()
+    page._editor._roles._combos["Focus"].setCurrentText("Z1")
+    assert not label.isHidden()
+    assert page.save_to(str(tmp_path / "out.cfg"))
+    assert label.isHidden()
 
 
 def test_hardware_toolbar_edits_the_configuration(

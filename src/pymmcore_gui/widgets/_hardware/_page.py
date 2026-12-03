@@ -20,6 +20,7 @@ from pymmcore_gui._qt.QtWidgets import QMessageBox, QPushButton, QWidget
 from pymmcore_gui._theme import qcolor, theme
 from pymmcore_gui._unicore import config_needs_unicore, is_unicore
 from pymmcore_gui.widgets._tab_page import TabPage
+from pymmcore_gui.widgets._warning_label import UnsavedLabel
 
 if TYPE_CHECKING:
     from pymmcore_plus import CMMCorePlus
@@ -130,6 +131,9 @@ class HardwareSetupPage(TabPage):
             self.toolbar.add_widget(btn)
             self._toolbar_buttons.append((btn, icon))
         self.toolbar.add_stretch()
+        unsaved = UnsavedLabel()
+        self._editor.dirtyChanged.connect(unsaved.setVisible)
+        self.toolbar.add_widget(unsaved)
         self._apply_toolbar_icons()
 
     @property
