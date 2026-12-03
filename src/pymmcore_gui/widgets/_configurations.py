@@ -19,10 +19,9 @@ from superqt.iconify import QIconifyIcon
 
 from pymmcore_gui._array_viewer import set_source_icon, unstyle_widgets
 from pymmcore_gui._qt.QtCore import QEvent, QSize, Qt, QTimer, Signal
-from pymmcore_gui._qt.QtGui import QFont, QPalette
+from pymmcore_gui._qt.QtGui import QFont
 from pymmcore_gui._qt.QtWidgets import (
     QAbstractSlider,
-    QHBoxLayout,
     QLabel,
     QMessageBox,
     QPushButton,
@@ -33,6 +32,7 @@ from pymmcore_gui._qt.QtWidgets import (
 from pymmcore_gui._theme import qcolor, theme
 from pymmcore_gui.widgets._pixel_configuration import PixelConfigurationWidget
 from pymmcore_gui.widgets._tab_page import TabPage
+from pymmcore_gui.widgets._warning_label import UnsavedLabel, style_warning
 
 SAVING_MSG = "Saving configuration to core…"
 
@@ -360,15 +360,7 @@ class ConfigurationsPage(TabPage):
         )
         self._pixel_config.applied.connect(self.pixelConfigurationsApplied)
 
-        self._dirty_icon = QLabel()
-        self._dirty_text = QLabel()
-        self._dirty_label = QWidget()
-        dirty_layout = QHBoxLayout(self._dirty_label)
-        dirty_layout.setContentsMargins(0, 0, 0, 0)
-        dirty_layout.setSpacing(4)
-        dirty_layout.addWidget(self._dirty_icon)
-        dirty_layout.addWidget(self._dirty_text)
-        self._dirty_label.hide()
+        self._dirty_label = UnsavedLabel()
         self._camera_hint = self._pixel_config._camera_hint
         self._camera_hint_icon = self._pixel_config._camera_hint_icon
         self._camera_hint.setAlignment(
@@ -379,7 +371,7 @@ class ConfigurationsPage(TabPage):
         self.toolbar.add_widget(self._camera_hint)
         self.toolbar._layout.setStretchFactor(self._camera_hint, 1)
         self.toolbar.add_widget(self._dirty_label)
-        self._apply_dirty_style()
+        self._apply_camera_hint_style()
 
         # Track the editors independently: saving the selected tab must not
         # silently mark changes in the other tab as persisted.
@@ -551,31 +543,13 @@ class ConfigurationsPage(TabPage):
     def _update_dirty_label(self) -> None:
         parts = self.dirty_parts()
         if parts:
-            self._dirty_text.setText(f"Unsaved changes: {', '.join(parts)}")
+            self._dirty_label.set_text(f"Unsaved changes: {', '.join(parts)}")
             self._dirty_label.show()
         else:
             self._dirty_label.hide()
 
-    def _apply_dirty_style(self) -> None:
-        """(Re)apply the amber warning icon/color from the *current* theme.
-
-        A theme toggle overwrites every widget's QPalette wholesale (see
-        set_theme()'s app.allWidgets() sweep in _gui/_theme/__init__.py),
-        which would silently reset this label back to the default
-        WindowText color. changeEvent() below re-runs this on every
-        StyleChange, which set_zoom() (always called by set_theme()) sends
-        to every widget — the same mechanism _toolbar.py/_sidebar.py rely on.
-        """
-        color = qcolor(theme().status_amber)
-        icon = QIconifyIcon("mdi:alert", color=color.name())
-        size = self._dirty_text.fontMetrics().height()
-        pixmap = icon.pixmap(size, size)
-        self._dirty_icon.setPixmap(pixmap)
-        self._camera_hint_icon.setPixmap(pixmap)
-        pal = self._dirty_text.palette()
-        pal.setColor(QPalette.ColorRole.WindowText, color)
-        self._dirty_text.setPalette(pal)
-        self._camera_hint.setPalette(pal)
+    def _apply_camera_hint_style(self) -> None:
+        style_warning(self._camera_hint_icon, self._camera_hint)
         self._camera_hint.setMaximumWidth(theme().scaled(700))
 
     def _apply_save_button_icons(self) -> None:
@@ -594,7 +568,7 @@ class ConfigurationsPage(TabPage):
             and a0.type() == QEvent.Type.StyleChange
             and hasattr(self, "_camera_hint")
         ):
-            self._apply_dirty_style()
+            self._apply_camera_hint_style()
             self._apply_save_button_icons()
         super().changeEvent(a0)
 

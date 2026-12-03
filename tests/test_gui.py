@@ -669,6 +669,66 @@ def test_unsaved_configuration_prompt_uses_button_variants(
     assert buttons["Cancel"].property("variant") == "subtle"
 
 
+@pytest.mark.parametrize(
+    ("choice", "saved", "leaves"),
+    [
+        ("save_file", True, True),
+        ("save_file", False, False),
+        ("leave", False, True),
+        ("cancel", False, False),
+    ],
+)
+def test_leaving_hardware_asks_to_save(
+    mmcore: CMMCorePlus, qtbot: QtBot, choice: str, saved: bool, leaves: bool
+) -> None:
+    window = MicroManagerGUI(mmcore=mmcore)
+    qtbot.addWidget(window)
+    hardware = window._hardware
+    window._mode_tabs._select(window._stack.indexOf(hardware))
+    prompt = patch.object(
+        window, "_prompt_unsaved_hardware_changes", return_value=choice
+    )
+    with prompt as asked:
+        window._activate_acquire()
+        asked.assert_not_called()
+        assert window._stack.currentWidget() is window._acquire
+        window._mode_tabs._select(window._stack.indexOf(hardware))
+
+    hardware._editor._set_dirty(True)
+    with prompt as asked, patch.object(hardware, "save_config", return_value=saved):
+        window._activate_acquire()
+        asked.assert_called_once()
+    page = window._acquire if leaves else hardware
+    assert window._stack.currentWidget() is page
+    active = [tab.active for tab in window._mode_tabs._tabs]
+    assert active.index(True) == window._stack.indexOf(page)
+    hardware._editor._set_dirty(False)
+
+
+def test_unsaved_hardware_prompt_uses_button_variants(
+    mmcore: CMMCorePlus, qtbot: QtBot
+) -> None:
+    window = MicroManagerGUI(mmcore=mmcore)
+    qtbot.addWidget(window)
+    messages: list[QMessageBox] = []
+
+    def leave(message: QMessageBox) -> int:
+        messages.append(message)
+        button = next(b for b in message.buttons() if "Leave" in b.text())
+        button.click()
+        return 0
+
+    with patch.object(QMessageBox, "exec", leave):
+        assert window._prompt_unsaved_hardware_changes() == "leave"
+
+    variants = {b.text(): b.property("variant") for b in messages[0].buttons()}
+    assert variants == {
+        "Save to file…": "primary",
+        "Leave without saving": "subtle",
+        "Cancel": "subtle",
+    }
+
+
 def test_discarding_configuration_changes_before_switching_cleans_page(
     mmcore: CMMCorePlus, qtbot: QtBot
 ) -> None:
