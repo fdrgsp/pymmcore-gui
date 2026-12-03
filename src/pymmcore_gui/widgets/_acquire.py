@@ -1879,20 +1879,11 @@ class AcquirePage(TabPage):
     # ------------------------------------------------------------------ theming
 
     def _apply_dock_style(self) -> None:
-        """Append theme-derived overrides to ADS's built-in stylesheet.
-
-        ADS ships its own ~9KB sheet written entirely against ``palette(...)``
-        roles, which mostly tracks this app's light/dark themes for free. The
-        exception is the dock tab labels: inactive ones are ``palette(dark)``,
-        a *shadow* role, which under the dark theme renders near-black on a
-        near-black tab and is effectively invisible. Re-point both states at
-        the theme's own text colors instead. Appended (not replaced) so the
-        rest of ADS's chrome -- including the title-bar icons, which come from
-        ``qproperty-icon`` rules in that sheet -- is left intact.
-        """
-        override = dock_chrome_stylesheet()
-        self._dock_manager.setStyleSheet(self._base_dock_style + override)
-        self._viewer_dock_manager.setStyleSheet(self._viewer_base_dock_style + override)
+        """Re-derive the dock chrome from the theme (``dock_chrome_stylesheet``)."""
+        self._dock_manager.setStyleSheet(dock_chrome_stylesheet(self._base_dock_style))
+        self._viewer_dock_manager.setStyleSheet(
+            dock_chrome_stylesheet(self._viewer_base_dock_style)
+        )
 
     def _configure_dock_area(self, area: CDockAreaWidget) -> None:
         """Track minimum heights and refresh icons when tabs change.
