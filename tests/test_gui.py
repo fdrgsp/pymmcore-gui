@@ -22,7 +22,6 @@ from pymmcore_widgets import MDAWidget as UpstreamMDAWidget
 from pymmcore_widgets._busy import BusyOverlay
 from pymmcore_widgets._light_sources import PROPERTY_SEPARATOR, find_light_sources
 from pymmcore_widgets._util import combo_box_height
-from pymmcore_widgets.hardware_config._panes import PaneTitle
 from pymmcore_widgets.useq_widgets import PYMMCW_METADATA_KEY
 from pymmcore_widgets.useq_widgets._autofocus_settings import AutofocusSettingsDialog
 from pymmcore_widgets.useq_widgets._positions import _MDAPopup
@@ -743,10 +742,7 @@ def test_gui_uses_one_application_font(
             if (
                 font.family() != app_font.family()
                 or not math.isclose(font.pointSizeF(), expected_size)
-                or (
-                    font.weight() != UI_FONT_WEIGHT
-                    and not isinstance(widget, PaneTitle)  # bold
-                )
+                or font.weight() != UI_FONT_WEIGHT
             ):
                 mismatches.append(
                     f"{type(widget).__name__}: "
