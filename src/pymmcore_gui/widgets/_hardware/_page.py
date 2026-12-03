@@ -35,6 +35,7 @@ from pymmcore_gui._unicore import (
 )
 from pymmcore_gui.widgets._hardware._py_devices import PyDevicesRow
 from pymmcore_gui.widgets._tab_page import TabPage
+from pymmcore_gui.widgets._warning_label import UnsavedLabel
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -514,6 +515,9 @@ class HardwareSetupPage(TabPage):
             self.toolbar.add_widget(btn)
             self._toolbar_buttons.append((btn, icon))
         self.toolbar.add_stretch()
+        unsaved = UnsavedLabel()
+        self._editor.dirtyChanged.connect(unsaved.setVisible)
+        self.toolbar.add_widget(unsaved)
         self._apply_toolbar_icons()
 
     @property

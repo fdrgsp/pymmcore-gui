@@ -56,9 +56,9 @@ def test_configuration_style_change_during_construction(
     monkeypatch.setattr(TabPage, "__init__", init_with_style_change)
     page = ConfigurationsPage(mmcore)
     assert page._dirty_label.isHidden()
-    assert page._dirty_text.palette().color(QPalette.ColorRole.WindowText) == qcolor(
-        theme().status_amber
-    )
+    assert page._dirty_label._text.palette().color(
+        QPalette.ColorRole.WindowText
+    ) == qcolor(theme().status_amber)
 
 
 def test_camera_hint_uses_page_toolbar(
@@ -79,7 +79,7 @@ def test_camera_hint_uses_page_toolbar(
     assert hint.width() < hint.fontMetrics().horizontalAdvance(hint.text())
     icon = page._camera_hint_icon
     assert icon.isVisible()
-    assert icon.pixmap().cacheKey() == page._dirty_icon.pixmap().cacheKey()
+    assert icon.pixmap().toImage() == page._dirty_label._icon.pixmap().toImage()
     page._mark_pixel_dirty()
 
     for appearance in (LIGHT_THEME, DARK_THEME):
@@ -87,7 +87,7 @@ def test_camera_hint_uses_page_toolbar(
         assert hint.palette().color(QPalette.ColorRole.WindowText) == qcolor(
             theme().status_amber
         )
-        assert page._dirty_text.palette().color(
+        assert page._dirty_label._text.palette().color(
             QPalette.ColorRole.WindowText
         ) == qcolor(theme().status_amber)
         assert page.toolbar.height() == theme().row_height
