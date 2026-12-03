@@ -149,13 +149,14 @@ def test_stages_dock_handles(mmcore: CMMCorePlus, qtbot: QtBot) -> None:
     panel.resize(800, 600)
     for device in panel._available_devices()[:2]:
         panel._add_stage(device)
-    dock = CDockWidget("bottom")
+    manager = panel._dock_manager
+    dock = CDockWidget(manager, "bottom", manager)
     dock.setWidget(QWidget())
-    panel._dock_manager.addDockWidget(DockWidgetArea.BottomDockWidgetArea, dock)
+    manager.addDockWidget(DockWidgetArea.BottomDockWidgetArea, dock)
     panel.show()
     qtbot.waitExposed(panel)
 
-    _assert_handles(panel._dock_manager, 2)
+    _assert_handles(manager, 2)
 
 
 def test_auto_hide_resize_handle(mmcore: CMMCorePlus, qtbot: QtBot) -> None:
