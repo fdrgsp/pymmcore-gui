@@ -962,7 +962,7 @@ class MicroManagerGUI(QMainWindow):
         one of *paths* is actually the core's current adapter search path
         (comparing resolved paths, since Windows paths are case-insensitive);
         an unrelated, unused old install never touches the live session.
-        Best-effort, matching ``HardwareSetupPage._start_over``'s own
+        Best-effort, matching ``HardwareSetupPage.use_adapter_path``'s own
         unconditional ``unloadAllDevices()`` before a search-path change.
         """
         core_device = Keyword.CoreDevice.value

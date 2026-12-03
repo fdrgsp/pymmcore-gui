@@ -26,10 +26,11 @@ from pymmcore_gui._unicore import (
     write_devices_path,
 )
 from pymmcore_gui.widgets._hardware import HardwareSetupPage
+from pymmcore_gui.widgets._hardware._page import _HardwareConfigEditor
 from pymmcore_gui.widgets._startup import StartupChoice
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
 
     from pymmcore_plus import CMMCorePlus
     from pytestqt.qtbot import QtBot
@@ -123,9 +124,9 @@ def summaries() -> Iterator[list]:
     """Record load summaries instead of showing them."""
     shown: list = []
     with patch.object(
-        HardwareSetupPage,
+        _HardwareConfigEditor,
         "_show_load_summary",
-        lambda self, info, report: shown.append(report),
+        lambda self, report: shown.append(report),
     ):
         yield shown
 
@@ -299,13 +300,17 @@ def _load_from_hardware_page(page: HardwareSetupPage, path: Path) -> None:
         page.load_config()
 
 
+def _load_configuration(page: HardwareSetupPage, path: Path) -> None:
+    page.load_configuration(path)
+
+
 @pytest.mark.parametrize("answer", [None, "Load without them"])
 def test_hardware_load_asks_before_dropping_python_devices(
     mmcore: CMMCorePlus, py_cfg: Path, qtbot: QtBot, answer: str | None
 ) -> None:
     page = _page(qtbot, mmcore)
     with (
-        patch.object(page, "_choose", return_value=answer) as choose,
+        patch.object(page._editor, "_choose", return_value=answer) as choose,
         patch.object(mmcore, "loadSystemConfiguration") as load,
     ):
         _load_from_hardware_page(page, py_cfg)
@@ -322,9 +327,24 @@ def test_hardware_load_of_a_standard_config_does_not_ask(
     mmcore: CMMCorePlus, qtbot: QtBot
 ) -> None:
     page = _page(qtbot, mmcore)
-    with patch.object(page, "_choose") as choose:
+    with patch.object(page._editor, "_choose") as choose:
         _load_from_hardware_page(page, TEST_CONFIG)
     choose.assert_not_called()
+
+
+@pytest.mark.parametrize("load", [_load_from_hardware_page, _load_configuration])
+def test_unsaved_hardware_edits_are_confirmed_once(
+    mmcore: CMMCorePlus, qtbot: QtBot, load: Callable[[HardwareSetupPage, Path], None]
+) -> None:
+    page = _page(qtbot, mmcore)
+    page._editor._roles._combos["Focus"].setCurrentText("Z1")
+    for answer in ("Cancel", "Discard"):
+        with patch.object(
+            QMessageBox, "question", return_value=QMessageBox.StandardButton[answer]
+        ) as question:
+            load(page, TEST_CONFIG)
+        question.assert_called_once()
+        assert page.is_dirty() is (answer == "Cancel")
 
 
 def test_relaunch_command_quotes_config_paths_with_spaces(
@@ -333,7 +353,7 @@ def test_relaunch_command_quotes_config_paths_with_spaces(
     path = py_cfg.rename(py_cfg.with_name("scope with spaces.cfg"))
     page = _page(qtbot, mmcore)
 
-    with patch.object(page, "_choose", return_value=None) as choose:
+    with patch.object(page._editor, "_choose", return_value=None) as choose:
         assert not page.load_configuration(path)
 
     quote = '"' if sys.platform == "win32" else "'"
@@ -347,7 +367,7 @@ def test_refused_loads_leave_the_session_alone(
     core = UniMMCore()
     page = _page(qtbot, core)
     assert page.load_configuration(py_cfg)
-    folder = page._py_folder.path
+    folder = page._editor._py_folder.path
     sys_path = list(sys.path)
 
     path = py_cfg
@@ -358,7 +378,7 @@ def test_refused_loads_leave_the_session_alone(
     else:
         page.confirm_other_edits = lambda: False
 
-    with patch.object(page, "_warn"):
+    with patch.object(page._editor, "_warn"):
         if check == "missing":
             with pytest.raises(FileNotFoundError):
                 page.load_configuration(path)
@@ -368,7 +388,7 @@ def test_refused_loads_leave_the_session_alone(
             )
 
     assert "Shutter" in core.getLoadedDevices()
-    assert page._py_folder.path == folder
+    assert page._editor._py_folder.path == folder
     assert sys.path == sys_path
 
 
@@ -386,7 +406,9 @@ def test_live_mode_stops_before_a_load(
             "stopSequenceAcquisition",
             side_effect=lambda: calls.append("stop"),
         ),
-        patch.object(page, "_cancel_add", side_effect=lambda: calls.append("cancel")),
+        patch.object(
+            page._editor, "_cancel_add", side_effect=lambda: calls.append("cancel")
+        ),
         patch.object(
             core,
             "loadSystemConfiguration",
@@ -456,7 +478,7 @@ def test_moved_folder_falls_back_to_the_active_one(
 
     page.load_configuration(py_cfg, interactive=False)
 
-    assert page._py_folder.path == devices.resolve()
+    assert page._editor._py_folder.path == devices.resolve()
     qtbot.waitUntil(lambda: bool(summaries))
     assert summaries[0].notes == [
         f"{tmp_path.resolve() / 'moved_away'} not found, used {devices.resolve()}"
@@ -476,11 +498,11 @@ def test_locate_folder_retries_the_load(
     assert "Shutter" not in core.getLoadedDevices()
 
     with patch.object(QFileDialog, "getExistingDirectory", return_value=str(devices)):
-        page._locate_py_folder(read_config(py_cfg))
+        page._editor._locate_py_folder(read_config(py_cfg))
     assert "Shutter" in core.getLoadedDevices()
 
     # the next save repairs the .cfg
-    with patch.object(page, "_choose", return_value="Save anyway"):
+    with patch.object(page._editor, "_choose", return_value="Save anyway"):
         assert page.save_to(py_cfg)
     assert read_config(py_cfg).devices_path == devices.resolve()
 
@@ -496,13 +518,13 @@ def test_locate_folder_does_not_change_a_busy_session(
 
     with (
         patch.object(QFileDialog, "getExistingDirectory", return_value=str(other)),
-        patch.object(page, "_warn"),
+        patch.object(page._editor, "_warn"),
     ):
-        page._locate_py_folder(read_config(py_cfg))
+        page._editor._locate_py_folder(read_config(py_cfg))
 
-    assert page._py_folder.path == devices.resolve()
+    assert page._editor._py_folder.path == devices.resolve()
     assert sys.modules["shutters"] is module
-    assert "Shutter" in page._core.getLoadedDevices()
+    assert "Shutter" in page._editor._core.getLoadedDevices()
 
 
 # ── the folder ────────────────────────────────────────────────────
@@ -650,26 +672,26 @@ def test_switching_folders_is_refused_while_their_devices_are_loaded(
     page.load_configuration(py_cfg)
     (other := tmp_path / "other").mkdir()
 
-    with patch.object(page, "_warn") as warn:
-        page._load_py_folder(str(other))
+    with patch.object(page._editor, "_warn") as warn:
+        page._editor._load_py_folder(str(other))
 
     assert "Remove Shutter, or start a New configuration" in warn.call_args.args[0]
-    assert page._py_folder.path != other.resolve()
+    assert page._editor._py_folder.path != other.resolve()
 
 
 def test_row_load_lists_python_devices(devices: Path, qtbot: QtBot) -> None:
     page = _page(qtbot, UniMMCore())
-    page._load_py_folder(str(devices))
+    page._editor._load_py_folder(str(devices))
 
-    rows = page._available._table
+    rows = page._editor._available._table
     modules = {item.text() for r in range(rows.rowCount()) if (item := rows.item(r, 0))}
     assert "shutters (Py)" in modules
 
 
 def test_row_is_disabled_off_unicore(mmcore: CMMCorePlus, qtbot: QtBot) -> None:
     page = _page(qtbot, mmcore)
-    assert not page._py_row.isEnabled()
-    assert "pymm -u" in page._py_row.toolTip()
+    assert not page._editor._py_row.isEnabled()
+    assert "pymm -u" in page._editor._py_row.toolTip()
 
 
 # ── adding and saving ─────────────────────────────────────────────
@@ -680,15 +702,17 @@ def test_add_flow_unloads_a_device_that_failed_to_initialize(
 ) -> None:
     core = UniMMCore()
     page = _page(qtbot, core)
-    page._load_py_folder(str(devices))
-    broken = next(d for d in page._py_available if d.adapter_name == "BrokenShutter")
-    page._on_available_selected(broken)
+    page._editor._load_py_folder(str(devices))
+    broken = next(
+        d for d in page._editor._py_available if d.adapter_name == "BrokenShutter"
+    )
+    page._editor._on_available_selected(broken)
 
     with (
-        patch.object(page, "_warn") as warn,
+        patch.object(page._editor, "_warn") as warn,
         patch.object(core, "deviceBusy", side_effect=AssertionError("polled")),
     ):
-        page._begin_add("Broken")
+        page._editor._begin_add("Broken")
 
     assert "port busy" in warn.call_args.args[0]
     assert "Broken" not in core.getLoadedDevices()
@@ -738,7 +762,7 @@ def test_saving_over_a_file_warns_about_what_did_not_load(
     page = _page(qtbot, UniMMCore())
     page.load_configuration(py_cfg)
 
-    with patch.object(page, "_choose", return_value=None) as choose:
+    with patch.object(page._editor, "_choose", return_value=None) as choose:
         assert not page.save_to(py_cfg)
     message = choose.call_args.args[1]
     assert ("removes a Python device that didn't load (Missing)" in message) is (
@@ -747,9 +771,9 @@ def test_saving_over_a_file_warns_about_what_did_not_load(
     assert ("`NoSuchProperty = 1` on Shutter" in message) is (lost != "device")
 
     # once saved over, the file no longer has them
-    with patch.object(page, "_choose", return_value="Save anyway"):
+    with patch.object(page._editor, "_choose", return_value="Save anyway"):
         assert page.save_to(py_cfg)
-    with patch.object(page, "_choose") as choose:
+    with patch.object(page._editor, "_choose") as choose:
         assert page.save_to(py_cfg)
     choose.assert_not_called()
 
@@ -792,7 +816,7 @@ def test_cancelled_load_preserves_configuration_edits(
         patch.object(
             QMessageBox, "question", return_value=QMessageBox.StandardButton.Discard
         ),
-        patch.object(win._hardware, "_choose", return_value=None),
+        patch.object(win._hardware._editor, "_choose", return_value=None),
     ):
         assert not win._hardware.load_configuration(py_cfg)
         discard.assert_not_called()
