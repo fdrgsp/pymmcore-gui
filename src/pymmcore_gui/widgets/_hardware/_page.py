@@ -116,7 +116,6 @@ class HardwareSetupPage(TabPage):
             layout.setContentsMargins(0, 0, 0, 0)  # the page has its own
         self.left.hide()
         self.add_content_widget(self._editor)
-        self._apply_margins()
 
         self._toolbar_buttons: list[tuple[QPushButton, str]] = []
         for text, icon, slot in (
@@ -190,13 +189,9 @@ class HardwareSetupPage(TabPage):
             set_source_icon(btn, QIconifyIcon(icon, color=color))
             btn.setIconSize(QSize(size, size))
 
-    def _apply_margins(self) -> None:
-        m = theme().sp_sm
-        # the editor's lines start at the toolbar
-        self._content_layout.setContentsMargins(m, 0, m, m)
-
     def changeEvent(self, a0: QEvent | None) -> None:
         if a0 is not None and a0.type() == QEvent.Type.StyleChange:
             self._apply_toolbar_icons()
-            self._apply_margins()
+            m = theme().sp_sm
+            self._content_layout.setContentsMargins(m, m, m, m)
         super().changeEvent(a0)
