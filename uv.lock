@@ -3338,8 +3338,8 @@ cli = [
 
 [[package]]
 name = "pymmcore-widgets"
-version = "0.1.dev806+g3891e2b7f"
-source = { git = "https://github.com/fdrgsp/pymmcore-widgets?rev=cite#3891e2b7f697cb9e315b881a3fcbc6263788792e" }
+version = "0.1.dev808+gff7b9c59e"
+source = { git = "https://github.com/fdrgsp/pymmcore-widgets?rev=cite#ff7b9c59e4952c84dd28101be0d9807d35baa8b6" }
 dependencies = [
     { name = "psutil" },
     { name = "pymmcore-plus", extra = ["cli"] },
@@ -4490,8 +4490,8 @@ wheels = [
 
 [[package]]
 name = "useq-schema"
-version = "0.9.3.dev35+g7f9e03a22"
-source = { git = "https://github.com/fdrgsp/useq-schema?rev=cite#7f9e03a2229228f4fb1c4776e54effb3df0a9d2a" }
+version = "0.9.3.dev37+g9f0f0a2f8"
+source = { git = "https://github.com/fdrgsp/useq-schema?rev=cite#9f0f0a2f8c06ccdcb25fdc1e468475c456bf60f5" }
 dependencies = [
     { name = "numpy" },
     { name = "pydantic" },

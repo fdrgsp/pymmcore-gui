@@ -62,6 +62,8 @@ class StagesPanel(QWidget):
         # AcquirePage._apply_dock_style, which this mirrors for this nested
         # manager instead of ADS's unthemed default.
         self._base_style = self._dock_manager.styleSheet()
+        # Qt keeps using the built-in sheet if it is replaced before the polish.
+        self._dock_manager.ensurePolished()
         self._apply_dock_style()
 
         self._add_btn = QPushButton(self)
@@ -180,7 +182,7 @@ class StagesPanel(QWidget):
         self._add_btn.setIconSize(QSize(size, size))
 
     def _apply_dock_style(self) -> None:
-        self._dock_manager.setStyleSheet(self._base_style + dock_chrome_stylesheet())
+        self._dock_manager.setStyleSheet(dock_chrome_stylesheet(self._base_style))
 
     def changeEvent(self, a0: QEvent | None) -> None:
         if a0 is not None and a0.type() == QEvent.Type.StyleChange:

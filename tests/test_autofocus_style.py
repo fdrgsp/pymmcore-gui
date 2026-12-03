@@ -46,7 +46,7 @@ def test_autofocus_section_keeps_its_layout(
     if docked:
         window = QMainWindow()
         manager = CDockManager(window)
-        manager.setStyleSheet(manager.styleSheet() + dock_chrome_stylesheet())
+        manager.setStyleSheet(dock_chrome_stylesheet(manager.styleSheet()))
         dock = CDockWidget(manager, "MDA", window)
         dock.setWidget(widget)
         manager.addDockWidget(DockWidgetArea.RightDockWidgetArea, dock)

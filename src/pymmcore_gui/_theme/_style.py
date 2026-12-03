@@ -248,6 +248,9 @@ SLIDER_HANDLE_SIZE = 14
 CHECKBOX_SIZE = 14
 COMBO_ARROW_W = 20
 SPLITTER_HANDLE_W = 4
+SPLITTER_DOT_R = 1
+SPLITTER_DOT_SPACING = 5
+SPLITTER_HOVER_ALPHA = 70
 TOOLBAR_HANDLE_W = 0  # no drag handle
 
 
@@ -272,7 +275,7 @@ class MicroscopeStyle(QProxyStyle):
         QToolTip       — dark inverted, rounded corners, shadow
         QFrame         — 1px subtle lines, replaces etched/sunken
         QToolBar       — borderless, themed separators, no drag handle
-        QSplitter      — thin hairline handle, hover grip dots
+        QSplitter      — grip dots, translucent accent bar on hover and drag
 
     Button variant styling via dynamic property:
         btn.setProperty("variant", "primary")
@@ -1408,62 +1411,35 @@ class MicroscopeStyle(QProxyStyle):
         p: QPainter,
         widget: QWidget | None,
     ) -> None:
-        """Thin subtle line for splitter handles.
-
-        Replaces Fusion's dotted grip pattern with a single hairline.
-        Brightens slightly on hover.
-        """
+        """Grip dots at rest, a translucent accent bar while hovered or dragged."""
+        p.save()
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
         pal = opt.palette
-        r = opt.rect
-
-        hovered = bool(opt.state & QStyle.StateFlag.State_MouseOver)
-
-        if hovered:
-            color = _lerp_color(
-                pal.color(QPalette.ColorRole.Mid),
-                pal.color(QPalette.ColorRole.WindowText),
-                0.2,
-            )
+        rect = QRectF(opt.rect)
+        SF = QStyle.StateFlag
+        if opt.state & (SF.State_MouseOver | SF.State_Sunken):
+            highlight = pal.color(QPalette.ColorRole.Highlight)
+            p.setBrush(_with_alpha(highlight, SPLITTER_HOVER_ALPHA))
+            radius = min(rect.width(), rect.height()) / 2
+            p.drawRoundedRect(rect, radius, radius)
         else:
-            color = _lerp_color(
-                pal.color(QPalette.ColorRole.Window),
-                pal.color(QPalette.ColorRole.Mid),
-                0.5,
+            p.setBrush(
+                _lerp_color(
+                    pal.color(QPalette.ColorRole.Window),
+                    pal.color(QPalette.ColorRole.WindowText),
+                    0.6,
+                )
             )
-
-        # Determine orientation from rect shape
-        is_horizontal = r.width() > r.height()
-
-        p.setPen(QPen(color, 1))
-
-        if is_horizontal:
-            # Horizontal splitter — draw a centered horizontal line
-            y = r.top() + r.height() // 2
-            # Inset slightly from edges
-            inset = min(r.width() // 4, 20)
-            p.drawLine(r.left() + inset, y, r.right() - inset, y)
-        else:
-            # Vertical splitter — draw a centered vertical line
-            x = r.left() + r.width() // 2
-            inset = min(r.height() // 4, 20)
-            p.drawLine(x, r.top() + inset, x, r.bottom() - inset)
-
-        # On hover, draw small center grip dots for discoverability
-        if hovered:
-            dot_color = _with_alpha(color, 180)
-            p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QBrush(dot_color))
-            cx = r.left() + r.width() // 2
-            cy = r.top() + r.height() // 2
-            dot_r = 1.5
-
-            if is_horizontal:
-                for dx in (-6, 0, 6):
-                    p.drawEllipse(QPointF(cx + dx, cy), dot_r, dot_r)
-            else:
-                for dy in (-6, 0, 6):
-                    p.drawEllipse(QPointF(cx, cy + dy), dot_r, dot_r)
+            radius = SPLITTER_DOT_R * self._zoom
+            spacing = SPLITTER_DOT_SPACING * self._zoom
+            for offset in (-spacing, 0, spacing):
+                if rect.width() > rect.height():
+                    center = rect.center() + QPointF(offset, 0)
+                else:
+                    center = rect.center() + QPointF(0, offset)
+                p.drawEllipse(center, radius, radius)
+        p.restore()
 
     # ═══════════════════════════════════════════════════════════
     # QHeaderView (table / tree column & row headers)
