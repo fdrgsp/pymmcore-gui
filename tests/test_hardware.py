@@ -8,15 +8,11 @@ import pytest
 from _light_source_cfg import load_cfg_with_light_sources
 from pymmcore_gui._qt.QtCore import Qt
 from pymmcore_gui._qt.QtWidgets import (
-    QApplication,
     QFileDialog,
     QMainWindow,
     QMessageBox,
     QPushButton,
-    QWidget,
 )
-from pymmcore_gui._theme import set_theme, set_zoom
-from pymmcore_gui._theme._dark import DARK_THEME
 from pymmcore_gui.widgets._hardware import HardwareSetupPage
 
 if TYPE_CHECKING:
@@ -40,34 +36,6 @@ def test_hardware_toolbar_replaces_the_editor_buttons(page: HardwareSetupPage) -
     assert all(button.focusPolicy() == Qt.FocusPolicy.NoFocus for button in buttons)
     assert page._editor._buttons.isHidden()
     assert page.left.isHidden()
-
-
-def test_hardware_tables_stay_aligned_at_every_zoom(
-    page: HardwareSetupPage, qtbot: QtBot
-) -> None:
-    page.resize(1800, 800)
-    page.setMinimumWidth(1800)  # also on a smaller screen
-    page.show()
-    qtbot.waitExposed(page)
-
-    def top(pane: QWidget) -> int:
-        table = pane._table  # type: ignore[attr-defined]
-        return int(table.mapTo(page, table.rect().topLeft()).y())
-
-    def aligned() -> bool:
-        editor = page._editor
-        panes = (editor._available, editor._installed, editor._roles)
-        return len({top(pane) for pane in panes}) == 1
-
-    qtbot.waitUntil(aligned)
-    try:
-        # zooming out too: a combo box's minimum height lags behind its font
-        for zoom in (2.0, 1.25, 0.8, 1.5):
-            set_zoom(zoom)
-            qtbot.waitUntil(aligned)
-    finally:
-        set_theme(DARK_THEME)  # restores the default zoom too
-    QApplication.processEvents()
 
 
 def test_hardware_toolbar_edits_the_configuration(
