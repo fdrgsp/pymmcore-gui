@@ -2650,8 +2650,8 @@ test = [
 
 [[package]]
 name = "pymmcore-plus"
-version = "0.17.3.dev143+g04b85a9c3"
-source = { git = "https://github.com/fdrgsp/pymmcore-plus?rev=cite#04b85a9c39c472c77ff468190c66f9b3c07d7464" }
+version = "0.17.3.dev144+ga31adcf52"
+source = { git = "https://github.com/fdrgsp/pymmcore-plus?rev=cite#a31adcf524e5b609990a20d8ba3d47398b819844" }
 dependencies = [
     { name = "numpy" },
     { name = "ome-types" },
