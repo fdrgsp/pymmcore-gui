@@ -863,8 +863,10 @@ class MicroManagerGUI(QMainWindow):
         current = self._stack.currentWidget()
         if current is self._hardware and self._hardware.is_dirty():
             choice = self._prompt_unsaved_hardware_changes()
-            if choice == "cancel" or (
-                choice == "save_file" and not self._hardware.save_config()
+            if (
+                choice == "cancel"
+                or (choice == "save_file" and not self._hardware.save_config())
+                or (choice == "discard" and not self._hardware.discard_changes())
             ):
                 self._mode_tabs._select(current_index)
                 return
@@ -909,16 +911,21 @@ class MicroManagerGUI(QMainWindow):
     def _prompt_unsaved_hardware_changes(self) -> str:
         """Ask whether to save the hardware edits before leaving the page.
 
-        They are already in the core, and stay there if not saved.
+        They are already in the core: discarding them loads the .cfg file again.
 
-        Returns "save_file", "leave", or "cancel".
+        Returns "save_file", "discard", or "cancel".
         """
         role = QMessageBox.ButtonRole
+        file = self._hardware.model.config_file
+        reload = f" and loads {Path(file).name} again" if file else ""
         return self._prompt_unsaved(
-            "The hardware changes are in use, but not saved to a .cfg file.",
+            "The hardware changes are not saved to a .cfg file.\n\n"
+            f'"Discard" unloads all devices{reload}. '
+            "Changes to groups and pixel sizes that were only saved to the core "
+            "are lost too.",
             {
-                "save_file": ("Save to file…", role.AcceptRole, "primary"),
-                "leave": ("Leave without saving", role.DestructiveRole, "subtle"),
+                "save_file": ("Save and Continue…", role.AcceptRole, "primary"),
+                "discard": ("Discard", role.DestructiveRole, "danger"),
             },
         )
 
