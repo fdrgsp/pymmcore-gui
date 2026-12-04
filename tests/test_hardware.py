@@ -4,9 +4,11 @@ from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import pytest
+from pymmcore_widgets._icons import StandardIcon
 
 from _light_source_cfg import load_cfg_with_light_sources
 from pymmcore_gui._qt.QtCore import Qt
+from pymmcore_gui._qt.QtGui import QIcon
 from pymmcore_gui._qt.QtWidgets import (
     QFileDialog,
     QLineEdit,
@@ -14,6 +16,7 @@ from pymmcore_gui._qt.QtWidgets import (
     QMessageBox,
     QPushButton,
 )
+from pymmcore_gui._theme import qcolor, theme
 from pymmcore_gui.widgets._hardware import HardwareSetupPage
 from pymmcore_gui.widgets._warning_label import UnsavedLabel
 
@@ -74,6 +77,21 @@ def test_hardware_toolbar_edits_the_configuration(
         load.click()
     assert mmcore.getFocusDevice() == "Z1"
     assert page.model.get_device("Z1")
+
+
+def test_remove_looks_like_the_other_buttons_with_a_red_icon(
+    page: HardwareSetupPage,
+) -> None:
+    setup = page._editor._setup
+    page._editor._show_installed(page.model.get_device("DHub"))
+    assert (remove := setup._remove_btn) is not None
+    assert (peripherals := setup._add_btn) is not None
+    assert remove.property("variant") == peripherals.property("variant")
+    with patch.object(
+        StandardIcon, "icon", autospec=True, return_value=QIcon()
+    ) as icon:
+        setup._update_icon()
+    icon.assert_called_once_with(StandardIcon.DELETE, qcolor(theme().status_red).name())
 
 
 def test_hardware_edits_show_in_the_status_bar(
