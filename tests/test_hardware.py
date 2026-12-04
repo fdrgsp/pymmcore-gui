@@ -9,6 +9,7 @@ from _light_source_cfg import load_cfg_with_light_sources
 from pymmcore_gui._qt.QtCore import Qt
 from pymmcore_gui._qt.QtWidgets import (
     QFileDialog,
+    QLineEdit,
     QMainWindow,
     QMessageBox,
     QPushButton,
@@ -85,6 +86,59 @@ def test_hardware_edits_show_in_the_status_bar(
     page._editor._roles._combos["Focus"].setCurrentText("Z1")
     assert (bar := window.statusBar()) is not None
     assert "Z1" in bar.currentMessage()
+
+
+def test_what_is_being_typed_is_an_unsaved_edit(
+    page: HardwareSetupPage, qtbot: QtBot
+) -> None:
+    page._editor._show_installed(page.model.get_device("Camera"))
+    page.show()
+    page.activateWindow()
+    edit = next(
+        e
+        for e in page._editor._setup.findChildren(QLineEdit)
+        if e.text().startswith("10000")
+    )
+    edit.setFocus()
+    qtbot.waitUntil(edit.hasFocus)
+    edit.selectAll()
+    edit.insert("5000")
+    assert page.is_dirty()
+
+
+def test_discarding_changes_loads_the_file_again(
+    page: HardwareSetupPage, mmcore: CMMCorePlus
+) -> None:
+    devices = set(mmcore.getLoadedDevices())
+    page._editor._on_remove_requested(page.model.get_device("Z1"))
+    assert page.is_dirty()
+    assert page.discard_changes()
+    assert not page.is_dirty()
+    assert set(mmcore.getLoadedDevices()) == devices
+    assert "Z1" in {d.name for d in page.model.devices}
+
+
+def test_discarding_changes_without_a_file_unloads_everything(
+    page: HardwareSetupPage, mmcore: CMMCorePlus
+) -> None:
+    page.new_config()
+    mmcore.loadDevice("Cam", "DemoCamera", "DCam")
+    page._editor._set_dirty(True)
+    assert page.discard_changes()
+    assert not page.is_dirty()
+    assert list(mmcore.getLoadedDevices()) == ["Core"]
+
+
+def test_changes_are_kept_if_the_file_is_missing(
+    page: HardwareSetupPage, mmcore: CMMCorePlus
+) -> None:
+    page._editor._roles._combos["Focus"].setCurrentText("Z1")
+    page.model.config_file = "missing.cfg"
+    with patch.object(QMessageBox, "warning") as warning:
+        assert not page.discard_changes()
+    warning.assert_called_once()
+    assert page.is_dirty()
+    assert mmcore.getFocusDevice() == "Z1"
 
 
 def test_switching_adapters_rescans_after_unloading(

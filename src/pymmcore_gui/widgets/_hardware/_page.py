@@ -111,6 +111,20 @@ class _HardwareConfigEditor(HardwareConfigWidget):
             )
         self._available_layout.addWidget(self._py_row)
 
+    def discard_changes(self) -> bool:
+        """Load the configuration file again, or start again without one.
+
+        Returns False, after telling the user why, if it was not loaded.
+        """
+        if not (path := self.model.config_file):
+            self.resetConfig()
+            return True
+        try:
+            return self.loadFile(path)
+        except Exception as e:
+            self._warn(f"Failed to load {path}:\n\n{e}")
+            return False
+
     def use_adapter_path(self, path: str) -> None:
         """Unload everything and list the devices of the Micro-Manager in `path`."""
         self.resetConfig(
@@ -526,7 +540,11 @@ class HardwareSetupPage(TabPage):
         return self._editor.model
 
     def is_dirty(self) -> bool:
-        """Whether the hardware configuration has unsaved edits."""
+        """Whether the hardware configuration has unsaved edits.
+
+        That includes what is being typed, which is applied first.
+        """
+        self._editor.commitEdits()
         return self._editor.isDirty()
 
     def new_config(self) -> None:
@@ -581,6 +599,13 @@ class HardwareSetupPage(TabPage):
         settings that didn't load, which the rewrite would drop.
         """
         return self._editor.saveTo(str(path))
+
+    def discard_changes(self) -> bool:
+        """Unload everything and load the configuration file again, if any.
+
+        Returns False if it was not loaded.
+        """
+        return self._editor.discard_changes()
 
     def use_adapter_path(self, path: str) -> None:
         """Point the core at a different Micro-Manager install and rescan.
