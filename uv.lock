@@ -2673,8 +2673,8 @@ cli = [
 
 [[package]]
 name = "pymmcore-widgets"
-version = "0.1.dev832+g876aa84f4"
-source = { git = "https://github.com/fdrgsp/pymmcore-widgets?rev=cite#876aa84f48f5abfc8bc388ae9c6789c6242a4a9b" }
+version = "0.1.dev835+g141cd15fb"
+source = { git = "https://github.com/fdrgsp/pymmcore-widgets?rev=cite#141cd15fb2eb9ba2bc54d2548140a14ff8f2f7da" }
 dependencies = [
     { name = "psutil" },
     { name = "pymmcore-plus", extra = ["cli"] },
