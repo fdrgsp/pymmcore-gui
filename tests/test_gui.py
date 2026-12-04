@@ -670,16 +670,17 @@ def test_unsaved_configuration_prompt_uses_button_variants(
 
 
 @pytest.mark.parametrize(
-    ("choice", "saved", "leaves"),
+    ("choice", "done", "leaves"),
     [
         ("save_file", True, True),
         ("save_file", False, False),
-        ("leave", False, True),
+        ("discard", True, True),
+        ("discard", False, False),
         ("cancel", False, False),
     ],
 )
 def test_leaving_hardware_asks_to_save(
-    mmcore: CMMCorePlus, qtbot: QtBot, choice: str, saved: bool, leaves: bool
+    mmcore: CMMCorePlus, qtbot: QtBot, choice: str, done: bool, leaves: bool
 ) -> None:
     window = MicroManagerGUI(mmcore=mmcore)
     qtbot.addWidget(window)
@@ -695,9 +696,15 @@ def test_leaving_hardware_asks_to_save(
         window._mode_tabs._select(window._stack.indexOf(hardware))
 
     hardware._editor._set_dirty(True)
-    with prompt as asked, patch.object(hardware, "save_config", return_value=saved):
+    with (
+        prompt as asked,
+        patch.object(hardware, "save_config", return_value=done) as save,
+        patch.object(hardware, "discard_changes", return_value=done) as discard,
+    ):
         window._activate_acquire()
         asked.assert_called_once()
+        assert save.called is (choice == "save_file")
+        assert discard.called is (choice == "discard")
     page = window._acquire if leaves else hardware
     assert window._stack.currentWidget() is page
     active = [tab.active for tab in window._mode_tabs._tabs]
@@ -712,19 +719,22 @@ def test_unsaved_hardware_prompt_uses_button_variants(
     qtbot.addWidget(window)
     messages: list[QMessageBox] = []
 
-    def leave(message: QMessageBox) -> int:
+    def discard(message: QMessageBox) -> int:
         messages.append(message)
-        button = next(b for b in message.buttons() if "Leave" in b.text())
+        button = next(b for b in message.buttons() if "Discard" in b.text())
         button.click()
         return 0
 
-    with patch.object(QMessageBox, "exec", leave):
-        assert window._prompt_unsaved_hardware_changes() == "leave"
+    with patch.object(QMessageBox, "exec", discard):
+        assert window._prompt_unsaved_hardware_changes() == "discard"
+
+    file = window._hardware.model.config_file
+    assert f"loads {Path(file).name} again" in messages[0].text()
 
     variants = {b.text(): b.property("variant") for b in messages[0].buttons()}
     assert variants == {
-        "Save to file…": "primary",
-        "Leave without saving": "subtle",
+        "Save and Continue…": "primary",
+        "Discard": "danger",
         "Cancel": "subtle",
     }
 
