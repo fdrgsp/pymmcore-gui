@@ -12,7 +12,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from pymmcore_widgets import HardwareConfigWidget
+from pymmcore_widgets._icons import StandardIcon
 from pymmcore_widgets.hardware_config._panes import AvailableDevicesPane
+from pymmcore_widgets.hardware_config._setup_pane import DeviceSetupPane
 from superqt.iconify import QIconifyIcon
 
 from pymmcore_gui._array_viewer import set_source_icon
@@ -83,6 +85,15 @@ class _AvailableDevicesPane(AvailableDevicesPane):
         return library, adapter, dev_type
 
 
+class _DeviceSetupPane(DeviceSetupPane):
+    """The selected device's settings, with Remove in the app's red."""
+
+    def _update_icon(self) -> None:
+        super()._update_icon()
+        if (button := self._remove_btn) is not None:
+            button.setIcon(StandardIcon.DELETE.icon(qcolor(theme().status_red).name()))
+
+
 class _HardwareConfigEditor(HardwareConfigWidget):
     """The editor, with Python devices and the app's questions."""
 
@@ -110,6 +121,9 @@ class _HardwareConfigEditor(HardwareConfigWidget):
                 "Start pyMM with `pymm -u` to use Python devices."
             )
         self._available_layout.addWidget(self._py_row)
+
+    def _create_setup_pane(self) -> DeviceSetupPane:
+        return _DeviceSetupPane()
 
     def discard_changes(self) -> bool:
         """Load the configuration file again, or start again without one.

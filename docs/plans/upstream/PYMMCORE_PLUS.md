@@ -7,7 +7,7 @@ the cross-repository chains.
 The fork adds:
 
 - **Small fixes** to the config model, discovery, install, runner and logging
-  (PLUS-1 to PLUS-9, PLUS-13).
+  (PLUS-1 to PLUS-9, PLUS-13, PLUS-26).
 - **Data sink access** for viewers and exports: `get_sink`, `release_sink`,
   per-frame metadata (PLUS-10 to PLUS-12).
 - **Autofocus**: a `pymmcore_plus.autofocus` package (scores, searches,
@@ -56,6 +56,7 @@ The fork adds:
 | PLUS-24a | fix | Unloading a Python device always completes | M | upstream #609 | – |
 | PLUS-24b | feat | Load a config past broken Python devices | M | PLUS-24a | – |
 | PLUS-25 | fix | Auto shutter with a Python camera or shutter | S | upstream #609 | – |
+| PLUS-26 | fix | Model saves a pixel size's dxdz and dydz | S | – | – |
 <!-- markdownlint-enable MD013 -->
 
 ---
@@ -152,6 +153,21 @@ Two bugs in the engine's autofocus:
   successful autofocus, instead of once after the autofocus.
 
 It comes before PLUS-20, which rewrites that code.
+
+### PLUS-26: model saves a pixel size's dxdz and dydz
+
+*fix · S · `a31adcf`*
+
+`iter_pixel_size_presets` looked the commands up as
+`CFGCommand.PixelSizeAngleDxdz` and `PixelSizeAngleDydz`, which don't exist
+(they are `PixelSize_dxdz` and `PixelSize_dydz`), so every save dropped both.
+The optimal Z was already saved.
+
+The model still reads none of the three: `PixelSizeGroup.create_from_core`
+leaves them at 0, and `load_config` warns that their lines are "not
+implemented". The fork doesn't fix that: pymmcore-widgets' hardware editor reads
+them itself (`read_pixel_sizes`, `read_pixel_size_lines`). Fixing it here would
+make a natural second commit, or a follow-up PR.
 
 ## Data sink access
 

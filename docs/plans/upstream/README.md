@@ -144,10 +144,10 @@ Check these before opening the PRs that overlap, and comment on them first.
 
 ## Suggested order
 
-1. **Independent fixes, in parallel**: USEQ-1, PLUS-1 to PLUS-8, OW-1 then
-   OW-2a and OW-2b (the plate speedups, first of ome-writers), OW-4, OW-7 to
-   OW-10, NDV-1 to NDV-6, WDG-1 to WDG-14, your four open widget PRs (WDG-18,
-   54, 57, 58), and the other `fix` PRs of pymmcore-widgets.
+1. **Independent fixes, in parallel**: USEQ-1, PLUS-1 to PLUS-8, PLUS-26,
+   OW-1 then OW-2a and OW-2b (the plate speedups, first of ome-writers), OW-4,
+   OW-7 to OW-10, NDV-1 to NDV-6, WDG-1 to WDG-14, your four open widget PRs
+   (WDG-18, 54, 57, 58), and the other `fix` PRs of pymmcore-widgets.
 2. **useq-schema features**: USEQ-2 to USEQ-9, then ask for a useq-schema
    release.
 3. **pymmcore-plus and ome-writers features**: PLUS-10 to PLUS-20, OW-3,
