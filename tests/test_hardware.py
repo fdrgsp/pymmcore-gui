@@ -128,7 +128,9 @@ def test_discarding_changes_loads_the_file_again(
     page: HardwareSetupPage, mmcore: CMMCorePlus
 ) -> None:
     devices = set(mmcore.getLoadedDevices())
-    page._editor._on_remove_requested(page.model.get_device("Z1"))
+    yes = QMessageBox.StandardButton.Yes
+    with patch.object(QMessageBox, "question", return_value=yes):  # to remove it
+        page._editor._on_remove_requested(page.model.get_device("Z1"))
     assert page.is_dirty()
     assert page.discard_changes()
     assert not page.is_dirty()
