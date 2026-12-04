@@ -172,6 +172,9 @@ def test_success_auto_populates_selected_row_and_marks_page_dirty(
     assert emitted.args == [False]
     assert page.is_dirty()
     assert page._pixel_dirty
+    assert widget._calibration_panel._phase_label.text() == (
+        "Result applied - Configuration has unsaved changes"
+    )
     assert preset.pixel_size_um == pytest.approx(result.raw_pixel_size_um)
     assert preset.affine == pytest.approx(
         (
@@ -554,6 +557,9 @@ def test_failed_calibration_shows_estimate_without_applying_it(
         )
     )
     assert "Rejected calibration applied manually" in panel._result_plain_message
+    assert panel._phase_label.text() == (
+        "Rejected result applied manually - Configuration has unsaved changes"
+    )
     assert panel._apply_rejected_button.isHidden()
 
     panel._on_failure("Camera snap failed", None)
