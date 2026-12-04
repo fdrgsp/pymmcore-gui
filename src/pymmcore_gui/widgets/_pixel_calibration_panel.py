@@ -1480,7 +1480,7 @@ class PixelCalibrationPanel(QWidget):
             preserve_newlines=True,
             icon="warning" if result.warnings else "success",
         )
-        self._phase_label.setText("Result applied - Configuration is dirty")
+        self._phase_label.setText("Result applied - Configuration has unsaved changes")
         self._progress.setValue(1000)
         self.resultReady.emit(result, self._target.resolution_id)
 
@@ -1531,7 +1531,7 @@ class PixelCalibrationPanel(QWidget):
         ]
         self._set_result_message("\n".join(lines), preserve_newlines=True, icon="error")
         self._phase_label.setText(
-            "Rejected result applied manually - Configuration is dirty"
+            "Rejected result applied manually - Configuration has unsaved changes"
         )
 
     def _on_failure(
