@@ -20,43 +20,43 @@ The fork adds:
 ## Summary
 
 <!-- markdownlint-disable MD013 -->
-| ID | Type | Title | Size | Needs | Pairs with |
-| --- | --- | --- | --- | --- | --- |
-| PLUS-1 | fix | Model reads a stage's focus direction | S | – | – |
-| PLUS-2 | fix | Model saves every Core role | S | – | – |
-| PLUS-3 | fix | Model writes an assigned COM port once | S | – | – |
-| PLUS-4 | fix | Model links peripherals by hub label | S | – | – |
-| PLUS-5 | fix | Discovery forgets uninstalled Micro-Manager | S | – | – |
-| PLUS-6 | fix | `install(test_adapters=True)` honors `log_msg` | S | – | – |
-| PLUS-7 | fix | A cancel during event iteration stays CANCELED | S | – | – |
-| PLUS-8 | fix | `iterProperties` filters types via the overridable getter | S | – | – |
-| PLUS-9 | fix | CoreLog in its own file, rotated by MMCore | S | upstream #630, #618 | – |
-| PLUS-10 | feat | Export `SingleOutput`, `OmeWritersSink`, `SinkProtocol`, `frame_meta_to_ome` | S | – | – |
-| PLUS-11 | feat | `MDARunner.get_sink()` and `release_sink()` | S | – | – |
-| PLUS-12a | feat | `OmeWritersSink` accessors | S | PLUS-10 | – |
-| PLUS-12b | feat | `OmeWritersSink.frame_metadata` | S | PLUS-12a | – |
-| PLUS-12c | feat | Store each frame's event in unbounded runs | S | PLUS-12b | – |
-| PLUS-13 | fix | Re-engage continuous focus once, and only if it was on | S | – | – |
-| PLUS-14 | fix | Full sequence axes in root acquisition order | S | USEQ-10 | – |
-| PLUS-15 | feat | `AutofocusResult` and `autofocusFinished` | S | – | – |
-| PLUS-16 | feat | Hardware autofocus Z search | S | USEQ-5, PLUS-15 | WDG-36c |
-| PLUS-17a | feat | Image filters and focus scores | M | – | – |
-| PLUS-17b | feat | Focus searches: Brent, Z stack, peak fit | M | – | – |
-| PLUS-18a | feat | Capture state and routine settings | M | PLUS-17a | – |
-| PLUS-18b | feat | Routine registry, `oughtafocus`, `run_software_autofocus` | M | PLUS-15, 17b, 18a | – |
-| PLUS-18c | feat | `jaf` and `duo` routines | M | PLUS-18b | – |
-| PLUS-19 | feat | The engine runs `SoftwareAutofocus` | M | USEQ-6, PLUS-18b | WDG-36d |
-| PLUS-20a | feat | Lock after autofocus and restore at the end | S | USEQ-7b, PLUS-13 | WDG-36e |
-| PLUS-20b | feat | Hold the lock across XY moves | M | PLUS-20a | – |
-| PLUS-20c | feat | Suspend the lock for Z stacks and channel offsets | M | PLUS-20b | – |
-| PLUS-20d | feat | No hardware-sequenced burst spans a focus change | S | PLUS-20c | – |
-| PLUS-21 | fix | Model saves UniMMCore Python devices | M | upstream #609 | – |
-| PLUS-22 | fix | Model offers a Python hub's peripherals | S | PLUS-4, PLUS-21 | – |
-| PLUS-23 | fix | UniMMCore emits no events until a config load ends | S | upstream #609 | – |
-| PLUS-24a | fix | Unloading a Python device always completes | M | upstream #609 | – |
-| PLUS-24b | feat | Load a config past broken Python devices | M | PLUS-24a | – |
-| PLUS-25 | fix | Auto shutter with a Python camera or shutter | S | upstream #609 | – |
-| PLUS-26 | fix | Model saves a pixel size's dxdz and dydz | S | – | – |
+| ID | Type | Title | Size | Needs | Pairs with | Branch |
+| --- | --- | --- | --- | --- | --- | --- |
+| PLUS-1 | fix | Model reads a stage's focus direction | S | – | – | ✅ `fix-hardware-model` |
+| PLUS-2 | fix | Model saves every Core role | S | – | – | ✅ `fix-hardware-model` |
+| PLUS-3 | fix | Model writes an assigned COM port once | S | – | – | ✅ `fix-com-ports` |
+| PLUS-4 | fix | Model links peripherals by hub label | S | – | – | ✅ `fix-hardware-model` |
+| PLUS-5 | fix | Discovery forgets uninstalled Micro-Manager | S | – | – | ✅ `fix-discovery` |
+| PLUS-6 | fix | `install(test_adapters=True)` honors `log_msg` | S | – | – | |
+| PLUS-7 | fix | A cancel during event iteration stays CANCELED | S | – | – | |
+| PLUS-8 | fix | `iterProperties` filters types via the overridable getter | S | – | – | |
+| PLUS-9 | fix | CoreLog in its own file, rotated by MMCore | S | upstream #630, #618 | – | |
+| PLUS-10 | feat | Export `SingleOutput`, `OmeWritersSink`, `SinkProtocol`, `frame_meta_to_ome` | S | – | – | |
+| PLUS-11 | feat | `MDARunner.get_sink()` and `release_sink()` | S | – | – | |
+| PLUS-12a | feat | `OmeWritersSink` accessors | S | PLUS-10 | – | |
+| PLUS-12b | feat | `OmeWritersSink.frame_metadata` | S | PLUS-12a | – | |
+| PLUS-12c | feat | Store each frame's event in unbounded runs | S | PLUS-12b | – | |
+| PLUS-13 | fix | Re-engage continuous focus once, and only if it was on | S | – | – | |
+| PLUS-14 | fix | Full sequence axes in root acquisition order | S | USEQ-10 | – | |
+| PLUS-15 | feat | `AutofocusResult` and `autofocusFinished` | S | – | – | |
+| PLUS-16 | feat | Hardware autofocus Z search | S | USEQ-5, PLUS-15 | WDG-36c | |
+| PLUS-17a | feat | Image filters and focus scores | M | – | – | |
+| PLUS-17b | feat | Focus searches: Brent, Z stack, peak fit | M | – | – | |
+| PLUS-18a | feat | Capture state and routine settings | M | PLUS-17a | – | |
+| PLUS-18b | feat | Routine registry, `oughtafocus`, `run_software_autofocus` | M | PLUS-15, 17b, 18a | – | |
+| PLUS-18c | feat | `jaf` and `duo` routines | M | PLUS-18b | – | |
+| PLUS-19 | feat | The engine runs `SoftwareAutofocus` | M | USEQ-6, PLUS-18b | WDG-36d | |
+| PLUS-20a | feat | Lock after autofocus and restore at the end | S | USEQ-7b, PLUS-13 | WDG-36e | |
+| PLUS-20b | feat | Hold the lock across XY moves | M | PLUS-20a | – | |
+| PLUS-20c | feat | Suspend the lock for Z stacks and channel offsets | M | PLUS-20b | – | |
+| PLUS-20d | feat | No hardware-sequenced burst spans a focus change | S | PLUS-20c | – | |
+| PLUS-21 | fix | Model saves UniMMCore Python devices | M | upstream #609 | – | |
+| PLUS-22 | fix | Model offers a Python hub's peripherals | S | PLUS-4, PLUS-21 | – | |
+| PLUS-23 | fix | UniMMCore emits no events until a config load ends | S | upstream #609 | – | |
+| PLUS-24a | fix | Unloading a Python device always completes | M | upstream #609 | – | |
+| PLUS-24b | feat | Load a config past broken Python devices | M | PLUS-24a | – | |
+| PLUS-25 | fix | Auto shutter with a Python camera or shutter | S | upstream #609 | – | |
+| PLUS-26 | fix | Model saves a pixel size's dxdz and dydz | S | – | – | |
 <!-- markdownlint-enable MD013 -->
 
 ---
