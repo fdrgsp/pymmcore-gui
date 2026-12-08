@@ -56,7 +56,7 @@ The fork adds:
 | PLUS-24a | fix | Unloading a Python device always completes | M | upstream #609 | – | |
 | PLUS-24b | feat | Load a config past broken Python devices | M | PLUS-24a | – | |
 | PLUS-25 | fix | Auto shutter with a Python camera or shutter | S | upstream #609 | – | |
-| PLUS-26 | fix | Model saves a pixel size's dxdz and dydz | S | – | – | |
+| PLUS-26 | fix | Model saves and reads a pixel size's dxdz and dydz | S | – | – | ✅ `fix-pixel-size-angles` |
 <!-- markdownlint-enable MD013 -->
 
 ---
@@ -154,20 +154,20 @@ Two bugs in the engine's autofocus:
 
 It comes before PLUS-20, which rewrites that code.
 
-### PLUS-26: model saves a pixel size's dxdz and dydz
+### PLUS-26: model saves and reads a pixel size's dxdz and dydz
 
-*fix · S · `a31adcf`*
+*fix · S · `a31adcf`, `089bcc7`*
 
 `iter_pixel_size_presets` looked the commands up as
 `CFGCommand.PixelSizeAngleDxdz` and `PixelSizeAngleDydz`, which don't exist
 (they are `PixelSize_dxdz` and `PixelSize_dydz`), so every save dropped both.
 The optimal Z was already saved.
 
-The model still reads none of the three: `PixelSizeGroup.create_from_core`
-leaves them at 0, and `load_config` warns that their lines are "not
-implemented". The fork doesn't fix that: pymmcore-widgets' hardware editor reads
-them itself (`read_pixel_sizes`, `read_pixel_size_lines`). Fixing it here would
-make a natural second commit, or a follow-up PR.
+The model didn't read dxdz, dydz or the optimal Z at all:
+`PixelSizeGroup.create_from_core` left them at 0, `load_config` warned that
+their lines were "not implemented", and `apply_to_core` didn't set them. The
+second commit fixes that. The hardware config widget of pymmcore-widgets
+(upstream #573) relies on it, so it waits for this release.
 
 ## Data sink access
 
