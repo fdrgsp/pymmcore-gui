@@ -3315,8 +3315,8 @@ test = [
 
 [[package]]
 name = "pymmcore-plus"
-version = "0.17.3.dev148+g79da74ed8"
-source = { git = "https://github.com/fdrgsp/pymmcore-plus?rev=cite#79da74ed8920bb23a258e75bc3c8d8f069ac8829" }
+version = "0.17.3.dev149+g089bcc79a"
+source = { git = "https://github.com/fdrgsp/pymmcore-plus?rev=cite#089bcc79afa11b9d58deb9010266bf689ba71176" }
 dependencies = [
     { name = "numpy" },
     { name = "ome-types" },
@@ -3338,8 +3338,8 @@ cli = [
 
 [[package]]
 name = "pymmcore-widgets"
-version = "0.1.dev839+gae1a5721d"
-source = { git = "https://github.com/fdrgsp/pymmcore-widgets?rev=cite#ae1a5721d189874439c9e7872e4b0e48bcb1f341" }
+version = "0.1.dev841+g3d90e16b4"
+source = { git = "https://github.com/fdrgsp/pymmcore-widgets?rev=cite#3d90e16b4a29e308c809108211e05f6f96258c21" }
 dependencies = [
     { name = "psutil" },
     { name = "pymmcore-plus", extra = ["cli"] },
