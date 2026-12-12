@@ -2249,8 +2249,8 @@ wheels = [
 
 [[package]]
 name = "ndv"
-version = "0.1.dev291+g210d41d48"
-source = { git = "https://github.com/fdrgsp/ndv?rev=cite#210d41d4859fac5b95bc1b670a0d5106240538f7" }
+version = "0.1.dev297+gb4693539f"
+source = { git = "https://github.com/fdrgsp/ndv?rev=cite#b4693539ff5c1211871ff92a9819eca05be40d81" }
 dependencies = [
     { name = "cmap" },
     { name = "ihist" },
@@ -2437,8 +2437,8 @@ wheels = [
 
 [[package]]
 name = "ome-writers"
-version = "0.3.3.dev48+g8cd76e503"
-source = { git = "https://github.com/fdrgsp/ome-writers?rev=cite#8cd76e50365451611e33f88e65ac7516ac9fc398" }
+version = "0.3.3.dev51+g7983fae86"
+source = { git = "https://github.com/fdrgsp/ome-writers?rev=cite#7983fae865bab940975869666fee352ae9278db2" }
 dependencies = [
     { name = "numpy" },
     { name = "pydantic" },

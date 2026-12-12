@@ -1,7 +1,7 @@
 # ndv: upstream PRs
 
-`fdrgsp/ndv@cite` against `pyapp-kit/ndv@main`, merge base `f30ec34`
-(2026-10-06). See [README.md](README.md) for the conventions.
+`fdrgsp/ndv@cite` against `pyapp-kit/ndv@main`, merge base `4b1a2df`
+(2026-12-12), `main` itself. See [README.md](README.md) for the conventions.
 
 None of these needs a PR in another repository. pymmcore-gui is the consumer:
 the center cross is used by its pixel calibration panel and viewers, and the
