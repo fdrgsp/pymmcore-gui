@@ -1,7 +1,7 @@
 # ome-writers: upstream PRs
 
 `fdrgsp/ome-writers@cite` against `pymmcore-plus/ome-writers@main`, merge base
-`c8ef044` (2026-11-14); `main` at `3f4e143` on 2026-11-30. See
+`3f4e143` (2026-11-30), `main` itself. See
 [README.md](README.md) for the conventions and the cross-repository chains.
 
 The fork adds:
@@ -43,11 +43,8 @@ pymmcore-gui uses the speedups for HCS plates with hundreds of positions, OW-5
 the change plate users notice: a 96-well plate waits ~38 s for
 `create_stream`. OW-3 waits on yaozarrs. The rest can go in parallel.
 
-There are no open upstream PRs. Upstream `main` has two commits that `cite`
-lacks: the dtype fix of #151 (`8cd76e5` copied its code rather than merging
-it) and the writer-thread errors of #150. Merging `upstream/main` into `cite`
-conflicts in nine hunks: eight in the writer thread of `_tifffile.py` (the
-OW-2 pool), one in `_ome_xml.py`. Merge it before porting OW-2.
+There are no open upstream PRs, and `cite` has all of upstream `main`. Its
+merge `7983fae` ported the writer-thread errors of #150 onto the OW-2 pool.
 
 ## Already fixed upstream
 
@@ -218,8 +215,9 @@ follow-up #145 left open: positions that never get a frame no longer leave a
 0-IFD TIFF.
 
 Upstream #150 (`3f4e143`) changed the same writer thread so that its errors
-reach `append`, `skip` and `close`. Port onto it, keeping that behavior for
-lazily opened files.
+reach `append`, `skip` and `close`. `cite` keeps that behavior with the
+error on each position's `TiffWriteState` (`7983fae`): port it the same way. A
+position with no frames opens no file, so it has no close error.
 
 ## OW-2b: bounded writer pool and `max_writer_threads`
 
