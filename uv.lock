@@ -1742,8 +1742,8 @@ wheels = [
 
 [[package]]
 name = "ndv"
-version = "0.1.dev301+g2f6638ff7"
-source = { git = "https://github.com/fdrgsp/ndv?rev=cite#2f6638ff7ce9639f48cdb1d6b3dc45f91311f278" }
+version = "0.1.dev306+g565b7a8ea"
+source = { git = "https://github.com/fdrgsp/ndv?rev=cite#565b7a8ea329834dee935462f7c21a6003d5911a" }
 dependencies = [
     { name = "cmap" },
     { name = "ihist" },
